@@ -1,8 +1,10 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Droplets,
   AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Crosshair,
   MapPin,
@@ -12,6 +14,7 @@ import {
   PhoneCall,
   Map as MapIcon,
   LogOut,
+  X,
 } from 'lucide-react';
 import AquaMap, { MapPin as AquaMapPin } from '../components/AquaMap';
 import { getGuestReportIds, UserSession } from '../lib/userSession';
@@ -116,6 +119,23 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
   const [pinMode, setPinMode] = useState(false);
   const [markedCoords, setMarkedCoords] = useState<[number, number] | null>(null);
   const [gpsError, setGpsError] = useState('');
+  const [selectedReport, setSelectedReport] = useState<CommunityReport | null>(null);
+  const railRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!selectedReport) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedReport(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedReport]);
+
+  function scrollRail(dir: 'prev' | 'next') {
+    if (!railRef.current) return;
+    const offset = dir === 'next' ? 340 : -340;
+    railRef.current.scrollBy({ left: offset, behavior: 'smooth' });
+  }
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [volunteerName, setVolunteerName] = useState('');
   const [volunteerContact, setVolunteerContact] = useState('');
@@ -659,18 +679,40 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
           </section>
           </div>
         ) : activeView === 'my-reports' ? (
-          /* My Reports View */
+          /* My Reports Slide Rail */
           <section className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-slate-900">
                 My Reports ({myReports.length})
                 <span className="ml-2 text-xs font-normal text-slate-500">
                   {session.role === 'guest' ? '(Session-local guest submissions)' : `(${session.email})`}
                 </span>
               </h2>
-              <Link to="/report" className="text-xs font-medium text-sky-600 hover:text-sky-700">
-                + Submit Report
-              </Link>
+              <div className="flex items-center gap-2">
+                {myReports.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Previous report"
+                      onClick={() => scrollRail('prev')}
+                      className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next report"
+                      onClick={() => scrollRail('next')}
+                      className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
+                <Link to="/report" className="text-xs font-medium text-sky-600 hover:text-sky-700 ml-1">
+                  + Submit Report
+                </Link>
+              </div>
             </div>
 
             {myReports.length === 0 ? (
@@ -678,36 +720,72 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
                 You have not submitted any reports yet.
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div
+                ref={railRef}
+                className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory scroll-smooth"
+              >
                 {myReports.map((rep) => (
-                  <div key={rep.id} className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+                  <button
+                    key={rep.id}
+                    type="button"
+                    aria-expanded={selectedReport?.id === rep.id}
+                    onClick={() => setSelectedReport(rep)}
+                    className="snap-start shrink-0 w-[300px] sm:w-[340px] text-left rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-sky-400 transition overflow-hidden flex flex-col"
+                  >
                     {rep.photo_url && (
-                      <img src={rep.photo_url} alt={rep.title} className="h-40 w-full object-cover border-b border-slate-200" loading="lazy" />
+                      <img src={rep.photo_url} alt={rep.title} className="h-36 w-full object-cover border-b border-slate-200" loading="lazy" />
                     )}
-                    <div className="p-4 space-y-2 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700">{rep.zone}</span>
-                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${severityBadge(rep.severity)}`}>
-                          {rep.severity}
-                        </span>
+                    <div className="p-4 space-y-2 flex-1 flex flex-col justify-between w-full">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700">{rep.zone || 'Unspecified'}</span>
+                          <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${severityBadge(rep.severity)}`}>
+                            {rep.severity}
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-semibold text-slate-900 line-clamp-1">{rep.title}</h3>
+                        <p className="text-xs text-slate-600 line-clamp-2">{rep.description}</p>
                       </div>
-                      <h3 className="text-sm font-semibold text-slate-900">{rep.title}</h3>
-                      <p className="text-xs text-slate-600 line-clamp-3">{rep.description}</p>
-                      <p className="text-[11px] text-slate-400">Status: {rep.status} · {formatTime(rep.created_at)}</p>
+                      <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+                        <span className="text-slate-400">#{rep.id} · {rep.status}</span>
+                        <span className="font-semibold text-sky-700">Open details →</span>
+                      </div>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
           </section>
         ) : (
-          /* Community Complaints & Volunteer Claim View */
+          /* Community Complaints Slide Rail & Volunteer Claim View */
           <section className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-slate-900">Community Complaints ({reports.length})</h2>
-              <Link to="/report" className="text-xs font-medium text-sky-600 hover:text-sky-700">
-                + Submit Report
-              </Link>
+              <div className="flex items-center gap-2">
+                {reports.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Previous complaint"
+                      onClick={() => scrollRail('prev')}
+                      className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next complaint"
+                      onClick={() => scrollRail('next')}
+                      className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
+                <Link to="/report" className="text-xs font-medium text-sky-600 hover:text-sky-700 ml-1">
+                  + Submit Report
+                </Link>
+              </div>
             </div>
 
             {claimError && (
@@ -721,34 +799,45 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
                 No community complaints yet for this zone.
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div
+                ref={railRef}
+                className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory scroll-smooth"
+              >
                 {reports.map((rep) => {
                   const isClaimed = rep.status === 'claimed' && Boolean(rep.claimed_by);
                   return (
-                    <div key={rep.id} className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+                    <div
+                      key={rep.id}
+                      className="snap-start shrink-0 w-[300px] sm:w-[340px] rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden flex flex-col"
+                    >
                       {rep.photo_url && (
                         <img
                           src={rep.photo_url}
                           alt={rep.title}
-                          className="h-40 w-full object-cover border-b border-slate-200"
+                          className="h-36 w-full object-cover border-b border-slate-200"
                           loading="lazy"
                         />
                       )}
                       <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
-                        <div className="space-y-2">
+                        <button
+                          type="button"
+                          aria-expanded={selectedReport?.id === rep.id}
+                          onClick={() => setSelectedReport(rep)}
+                          className="text-left space-y-1.5 w-full group"
+                        >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700">{rep.zone}</span>
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700">{rep.zone || 'Unspecified'}</span>
                             <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${severityBadge(rep.severity)}`}>
                               {rep.severity}
                             </span>
                           </div>
-                          <h3 className="text-sm font-semibold text-slate-900">{rep.title}</h3>
-                          <p className="text-xs text-slate-600 line-clamp-3">{rep.description}</p>
-                          <p className="text-[11px] text-slate-400">
-                            {rep.reporter_name ? `By ${rep.reporter_name} • ` : ''}
-                            {formatTime(rep.created_at)}
-                          </p>
-                        </div>
+                          <h3 className="text-sm font-semibold text-slate-900 group-hover:text-sky-700 line-clamp-1">{rep.title}</h3>
+                          <p className="text-xs text-slate-600 line-clamp-2">{rep.description}</p>
+                          <div className="flex items-center justify-between text-[11px] pt-1">
+                            <span className="text-slate-400">#{rep.id} · {formatTime(rep.created_at)}</span>
+                            <span className="font-semibold text-sky-700">Open details →</span>
+                          </div>
+                        </button>
 
                         <div className="pt-2 border-t border-slate-100">
                           {isClaimed ? (
@@ -820,6 +909,103 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
               </div>
             )}
           </section>
+        )}
+
+        {/* Slide-Over Complaint Inspector Drawer */}
+        {selectedReport && (
+          <div
+            className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs"
+            onClick={() => setSelectedReport(null)}
+          >
+            <aside
+              className="relative w-full max-w-md bg-white h-full overflow-y-auto p-6 shadow-xl border-l border-slate-200 flex flex-col justify-between gap-6"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-mono text-slate-400">#{selectedReport.id}</span>
+                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${severityBadge(selectedReport.severity)}`}>
+                      {selectedReport.severity}
+                    </span>
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium capitalize text-slate-700">
+                      {selectedReport.status}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close details"
+                    onClick={() => setSelectedReport(null)}
+                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {selectedReport.photo_url && (
+                  <img
+                    src={selectedReport.photo_url}
+                    alt={selectedReport.title}
+                    className="w-full max-h-60 object-cover rounded-xl border border-slate-200"
+                  />
+                )}
+
+                <div className="space-y-2">
+                  <h3 className="text-lg font-bold text-slate-900">{selectedReport.title}</h3>
+                  <p className="text-xs text-slate-500">
+                    Zone: <strong className="text-slate-700">{selectedReport.zone || 'Unspecified'}</strong> · Category: <strong className="text-slate-700 capitalize">{selectedReport.category}</strong>
+                  </p>
+                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap pt-1">
+                    {selectedReport.description}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2 text-xs text-slate-600">
+                  <div className="flex items-center justify-between">
+                    <span>Submitted</span>
+                    <span className="font-medium text-slate-800">{formatTime(selectedReport.created_at)}</span>
+                  </div>
+                  {selectedReport.reporter_name && (
+                    <div className="flex items-center justify-between">
+                      <span>Reporter</span>
+                      <span className="font-medium text-slate-800">{selectedReport.reporter_name}</span>
+                    </div>
+                  )}
+                  {selectedReport.claimed_by && (
+                    <div className="flex items-center justify-between">
+                      <span>Claimed By</span>
+                      <span className="font-medium text-emerald-700">{selectedReport.claimed_by}</span>
+                    </div>
+                  )}
+                  {hasValidCoords(selectedReport.lat, selectedReport.lng) && (
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-200/70">
+                      <span className="font-mono text-[11px]">{selectedReport.lat}, {selectedReport.lng}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowComplaintPins(true);
+                          setMarkedCoords([selectedReport.lat as number, selectedReport.lng as number]);
+                          setActiveView('feed');
+                          setSelectedReport(null);
+                        }}
+                        className="font-semibold text-sky-700 hover:text-sky-800 underline"
+                      >
+                        View on Map
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedReport(null)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Close Inspector
+              </button>
+            </aside>
+          </div>
         )}
 
         {/* Compact Dispatch Footer */}
