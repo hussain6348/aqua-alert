@@ -1,0 +1,111 @@
+import { createClient } from '@libsql/client/web';
+import { json } from '../_lib/guard';
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Token',
+  'Cache-Control': 'no-store, no-cache, max-age=0, must-revalidate',
+};
+
+function getTursoClient(env: any) {
+  const url = (env?.TURSO_DATABASE_URL || '').trim();
+  const authToken = (env?.TURSO_AUTH_TOKEN || '').trim();
+  if (!url || !authToken) return null;
+  return createClient({ url, authToken });
+}
+
+async function ensureReportsTable(client: any) {
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS community_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      zone TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'leak',
+      severity TEXT NOT NULL DEFAULT 'warning',
+      description TEXT NOT NULL,
+      reporter_name TEXT,
+      reporter_contact TEXT,
+      photo_url TEXT,
+      lat REAL,
+      lng REAL,
+      status TEXT NOT NULL DEFAULT 'open',
+      created_at TEXT NOT NULL
+    )
+  `);
+  try { await client.execute('ALTER TABLE community_reports ADD COLUMN lat REAL'); } catch {}
+  try { await client.execute('ALTER TABLE community_reports ADD COLUMN lng REAL'); } catch {}
+}
+
+export async function onRequestOptions() {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}
+
+export async function onRequestGet(context: any) {
+  const { request, env } = context;
+  const client = getTursoClient(env);
+  if (!client) {
+    return json({ success: true, reports: [], source: 'fallback' }, 200, CORS_HEADERS);
+  }
+
+  try {
+    await ensureReportsTable(client);
+    const url = new URL(request.url);
+    const zone = url.searchParams.get('zone');
+    let sql = 'SELECT * FROM community_reports WHERE 1=1';
+    const args: any[] = [];
+    if (zone && zone !== 'All') {
+      sql += ' AND zone = ?';
+      args.push(zone);
+    }
+    sql += ' ORDER BY id DESC LIMIT 50';
+    const res = await client.execute({ sql, args });
+    return json({ success: true, reports: res.rows, source: 'turso' }, 200, CORS_HEADERS);
+  } catch (err: any) {
+    return json({ success: false, error: err?.message || 'Failed to load reports' }, 500, CORS_HEADERS);
+  }
+}
+
+export async function onRequestPost(context: any) {
+  const { request, env } = context;
+  const client = getTursoClient(env);
+  if (!client) {
+    return json({ success: false, error: 'Database not configured' }, 503, CORS_HEADERS);
+  }
+
+  try {
+    await ensureReportsTable(client);
+    const body = await request.json();
+    const title = String(body.title || '').trim();
+    const zone = String(body.zone || '').trim();
+    const description = String(body.description || '').trim();
+    if (!title || !zone || !description) {
+      return json({ success: false, error: 'Title, zone, and description are required' }, 400, CORS_HEADERS);
+    }
+
+    const lat = body.lat !== undefined && body.lat !== null && body.lat !== '' ? Number(body.lat) : null;
+    const lng = body.lng !== undefined && body.lng !== null && body.lng !== '' ? Number(body.lng) : null;
+    const now = new Date().toISOString();
+    const res = await client.execute({
+      sql: `INSERT INTO community_reports (title, zone, category, severity, description, reporter_name, reporter_contact, photo_url, lat, lng, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`,
+      args: [
+        title,
+        zone,
+        String(body.category || 'leak').trim(),
+        String(body.severity || 'warning').trim(),
+        description,
+        body.reporter_name ? String(body.reporter_name).trim() : null,
+        body.reporter_contact ? String(body.reporter_contact).trim() : null,
+        body.photo_url ? String(body.photo_url).trim() : null,
+        Number.isFinite(lat) ? lat : null,
+        Number.isFinite(lng) ? lng : null,
+        now,
+      ],
+    });
+
+    return json({ success: true, id: Number(res.lastInsertRowid), created_at: now }, 201, CORS_HEADERS);
+  } catch (err: any) {
+    return json({ success: false, error: err?.message || 'Failed to submit report' }, 500, CORS_HEADERS);
+  }
+}

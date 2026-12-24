@@ -1,0 +1,465 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Droplets,
+  AlertTriangle,
+  ShieldAlert,
+  Clock,
+  MapPin,
+  RefreshCw,
+  PlusCircle,
+  CheckCircle2,
+  PhoneCall,
+  Info,
+  Wrench,
+  Waves,
+  Map as MapIcon,
+} from 'lucide-react';
+import AquaMap, { MapPin as AquaMapPin } from '../components/AquaMap';
+
+interface AlertItem {
+  id: number;
+  title: string;
+  zone: string;
+  category: string;
+  severity: string;
+  status: string;
+  description: string;
+  outage_start?: string | null;
+  estimated_restoration?: string | null;
+  restoration_progress?: number;
+  lat?: number | null;
+  lng?: number | null;
+  created_at?: string;
+}
+
+interface CommunityReport {
+  id: number;
+  title: string;
+  zone: string;
+  category: string;
+  severity: string;
+  description: string;
+  reporter_name?: string | null;
+  photo_url?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  status: string;
+  created_at: string;
+}
+
+const ZONES = ['All', 'North District', 'Riverfront', 'Eastside Heights', 'Downtown Core', 'West End'];
+const SEVERITIES = [
+  { value: 'all', label: 'All Severities' },
+  { value: 'critical', label: 'Critical' },
+  { value: 'warning', label: 'Warning' },
+  { value: 'resolved', label: 'Resolved' },
+];
+
+function formatTime(iso?: string | null) {
+  if (!iso) return 'TBD';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function severityBadge(severity: string) {
+  switch (severity) {
+    case 'critical':
+      return 'bg-red-500/15 text-red-300 border-red-500/30';
+    case 'warning':
+      return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+    case 'resolved':
+      return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+    default:
+      return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+  }
+}
+
+function statusBadge(status: string) {
+  switch (status) {
+    case 'active':
+      return 'bg-red-500/20 text-red-200';
+    case 'restoring':
+      return 'bg-sky-500/20 text-sky-200';
+    case 'investigating':
+      return 'bg-amber-500/20 text-amber-200';
+    case 'resolved':
+      return 'bg-emerald-500/20 text-emerald-200';
+    default:
+      return 'bg-slate-700 text-slate-200';
+  }
+}
+
+export default function AquaAlertHome() {
+  const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [reports, setReports] = useState<CommunityReport[]>([]);
+  const [selectedZone, setSelectedZone] = useState('All');
+  const [selectedSeverity, setSelectedSeverity] = useState('all');
+  const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<string>('');
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (selectedZone !== 'All') params.set('zone', selectedZone);
+      if (selectedSeverity !== 'all') params.set('severity', selectedSeverity);
+
+      const [alertsRes, reportsRes] = await Promise.all([
+        fetch(`/api/alerts?${params.toString()}`),
+        fetch(`/api/reports${selectedZone !== 'All' ? `?zone=${encodeURIComponent(selectedZone)}` : ''}`),
+      ]);
+
+      if (alertsRes.ok) {
+        const data = await alertsRes.json();
+        setAlerts(Array.isArray(data.alerts) ? data.alerts : []);
+      }
+      if (reportsRes.ok) {
+        const rData = await reportsRes.json();
+        setReports(Array.isArray(rData.reports) ? rData.reports : []);
+      }
+      setLastUpdated(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    } catch {
+      // keep existing state on transient network error
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedZone, selectedSeverity]);
+
+  useEffect(() => {
+    loadData();
+    const timer = setInterval(loadData, 45000);
+    return () => clearInterval(timer);
+  }, [loadData]);
+
+  const activeCount = alerts.filter((a) => a.status !== 'resolved').length;
+  const criticalCount = alerts.filter((a) => a.severity === 'critical' && a.status !== 'resolved').length;
+
+  const hasValidCoords = (lat?: number | null, lng?: number | null) =>
+    typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng);
+
+  const mappedPins: AquaMapPin[] = [
+    ...alerts
+      .filter((a) => hasValidCoords(a.lat, a.lng))
+      .map((a) => ({
+        id: `alert-${a.id}`,
+        kind: 'alert' as const,
+        title: a.title,
+        zone: a.zone,
+        severity: a.severity,
+        status: a.status,
+        description: a.description,
+        lat: a.lat as number,
+        lng: a.lng as number,
+      })),
+    ...reports
+      .filter((r) => hasValidCoords(r.lat, r.lng))
+      .map((r) => ({
+        id: `report-${r.id}`,
+        kind: 'report' as const,
+        title: r.title,
+        zone: r.zone,
+        severity: r.severity,
+        status: r.status,
+        description: r.description,
+        lat: r.lat as number,
+        lng: r.lng as number,
+      })),
+  ];
+
+  const unmappedItems = [
+    ...alerts.filter((a) => !hasValidCoords(a.lat, a.lng)).map((a) => ({ ...a, kind: 'Alert' })),
+    ...reports.filter((r) => !hasValidCoords(r.lat, r.lng)).map((r) => ({ ...r, kind: 'Report' })),
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      {/* Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400">
+              <Droplets className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold tracking-tight text-white">Aqua Alert</h1>
+              <p className="text-xs text-slate-400">Real-Time Water, Flood &amp; Supply Status</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={loadData}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition"
+              title="Refresh live feed"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Refresh</span>
+            </button>
+            <Link
+              to="/report"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 transition"
+            >
+              <PlusCircle className="h-4 w-4" />
+              Report Leak / Issue
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-8">
+        {/* Live Summary Banner */}
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span>Active Incidents</span>
+              <Waves className="h-4 w-4 text-sky-400" />
+            </div>
+            <p className="mt-2 text-2xl font-bold text-white">{activeCount}</p>
+            <p className="mt-1 text-xs text-slate-400">Updated {lastUpdated || 'just now'}</p>
+          </div>
+
+          <div className="rounded-2xl border border-red-500/25 bg-red-950/20 p-4">
+            <div className="flex items-center justify-between text-xs text-red-300">
+              <span>Critical Alerts</span>
+              <ShieldAlert className="h-4 w-4 text-red-400" />
+            </div>
+            <p className="mt-2 text-2xl font-bold text-red-200">{criticalCount}</p>
+            <p className="mt-1 text-xs text-red-300/80">Immediate attention / flood advisories</p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span>Community Reports</span>
+              <Wrench className="h-4 w-4 text-amber-400" />
+            </div>
+            <p className="mt-2 text-2xl font-bold text-white">{reports.length}</p>
+            <p className="mt-1 text-xs text-slate-400">Citizen-submitted leaks &amp; outages</p>
+          </div>
+        </section>
+
+        {/* Zone & Severity Filters */}
+        <section className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 mr-1">
+              <MapPin className="h-3.5 w-3.5 text-sky-400" /> Zone:
+            </span>
+            {ZONES.map((zone) => (
+              <button
+                key={zone}
+                onClick={() => setSelectedZone(zone)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  selectedZone === zone
+                    ? 'bg-sky-500 text-slate-950'
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+                {zone}
+              </button>
+            ))}
+          </div>
+
+          <select
+            value={selectedSeverity}
+            onChange={(e) => setSelectedSeverity(e.target.value)}
+            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+          >
+            {SEVERITIES.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </section>
+
+        {/* Live Interactive Map + Unmapped Drawer */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-white inline-flex items-center gap-2">
+              <MapIcon className="h-4 w-4 text-sky-400" /> Live Incident Map
+            </h2>
+            <span className="text-xs text-slate-400">
+              {mappedPins.length} mapped • {unmappedItems.length} unmapped
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <AquaMap pins={mappedPins} heightClass="h-80" />
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 flex flex-col">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                Unmapped Records ({unmappedItems.length})
+              </h3>
+              {unmappedItems.length === 0 ? (
+                <p className="text-xs text-slate-500">All active records have map coordinates.</p>
+              ) : (
+                <ul className="space-y-2 overflow-y-auto max-h-64 pr-1">
+                  {unmappedItems.map((item) => (
+                    <li key={`${item.kind}-${item.id}`} className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5">
+                      <div className="flex items-center justify-between text-[10px] text-slate-400">
+                        <span>{item.kind} • {item.zone}</span>
+                        <span className="uppercase font-semibold">{item.severity}</span>
+                      </div>
+                      <p className="mt-1 text-xs font-medium text-slate-200">{item.title}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Alert Feed + Restoration Timelines */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-white">Live Alert &amp; Restoration Feed</h2>
+            <span className="text-xs text-slate-400">{alerts.length} shown</span>
+          </div>
+
+          {alerts.length === 0 ? (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-400">
+              No alerts match the selected zone or severity filter.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {alerts.map((alert) => {
+                const progress = Math.min(100, Math.max(0, Number(alert.restoration_progress ?? 0)));
+                return (
+                  <article
+                    key={alert.id}
+                    className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase ${severityBadge(alert.severity)}`}>
+                          {alert.severity === 'resolved' ? <CheckCircle2 className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
+                          {alert.severity}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize ${statusBadge(alert.status)}`}>
+                            {alert.status}
+                          </span>
+                          <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">
+                            {alert.zone}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <h3 className="text-base font-semibold text-white">{alert.title}</h3>
+                        <p className="mt-1 text-sm text-slate-300 leading-relaxed">{alert.description}</p>
+                      </div>
+                    </div>
+
+                    {/* Outage & Restoration Timeline */}
+                    <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3 space-y-2">
+                      <div className="flex items-center justify-between text-xs text-slate-400">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5 text-sky-400" />
+                          Started: {formatTime(alert.outage_start)}
+                        </span>
+                        <span>Est. Restore: {formatTime(alert.estimated_restoration)}</span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                        <div
+                          className={`h-full transition-all ${
+                            alert.status === 'resolved' ? 'bg-emerald-500' : 'bg-sky-500'
+                          }`}
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+                      <div className="flex justify-between text-[11px] text-slate-400">
+                        <span>Restoration Progress</span>
+                        <span className="font-medium text-slate-200">{progress}%</span>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Community Reports */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-white">Recent Community Leak &amp; Issue Reports</h2>
+            <Link to="/report" className="text-xs font-medium text-sky-400 hover:text-sky-300">
+              + Submit Report
+            </Link>
+          </div>
+
+          {reports.length === 0 ? (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-6 text-center text-sm text-slate-400">
+              No community reports yet for this zone. Spot a leak or flooded street? Submit a report with a photo.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {reports.map((rep) => (
+                <div key={rep.id} className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden flex flex-col">
+                  {rep.photo_url && (
+                    <img
+                      src={rep.photo_url}
+                      alt={rep.title}
+                      className="h-40 w-full object-cover border-b border-slate-800"
+                      loading="lazy"
+                    />
+                  )}
+                  <div className="p-4 space-y-2 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">{rep.zone}</span>
+                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${severityBadge(rep.severity)}`}>
+                        {rep.severity}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-semibold text-white">{rep.title}</h3>
+                    <p className="text-xs text-slate-300 line-clamp-3">{rep.description}</p>
+                    <p className="text-[11px] text-slate-500 pt-1">
+                      {rep.reporter_name ? `By ${rep.reporter_name} • ` : ''}
+                      {formatTime(rep.created_at)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Emergency & Safety Info Cards */}
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold text-white">Emergency &amp; Water Safety Guidance</h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-sky-500/20 bg-sky-950/20 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-sky-300 font-semibold text-sm">
+                <Info className="h-4 w-4" /> Boil Water Advisory
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                If pressure drops below 20 PSI or a boil advisory is issued, bring tap water to a rolling boil for at least 1 minute before drinking or cooking.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-amber-500/20 bg-amber-950/20 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-amber-300 font-semibold text-sm">
+                <AlertTriangle className="h-4 w-4" /> Flood &amp; Underpass Safety
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Never drive or walk through flooded underpasses. Just 12 inches of moving water can carry away a vehicle.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-red-500/20 bg-red-950/20 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-red-300 font-semibold text-sm">
+                <PhoneCall className="h-4 w-4" /> 24/7 Water Dispatch
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                For ruptured mains, sewage backups, or life-safety flooding, call Municipal Water Dispatch at <span className="font-semibold text-white">311</span> or <span className="font-semibold text-white">911</span>.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
