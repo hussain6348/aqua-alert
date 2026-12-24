@@ -26,6 +26,7 @@ async function ensureReportsTable(client: any) {
       description TEXT NOT NULL,
       reporter_name TEXT,
       reporter_contact TEXT,
+      reporter_email TEXT,
       photo_url TEXT,
       lat REAL,
       lng REAL,
@@ -41,6 +42,7 @@ async function ensureReportsTable(client: any) {
   try { await client.execute('ALTER TABLE community_reports ADD COLUMN claimed_by TEXT'); } catch {}
   try { await client.execute('ALTER TABLE community_reports ADD COLUMN claimed_contact TEXT'); } catch {}
   try { await client.execute('ALTER TABLE community_reports ADD COLUMN claimed_at TEXT'); } catch {}
+  try { await client.execute('ALTER TABLE community_reports ADD COLUMN reporter_email TEXT'); } catch {}
 }
 
 export async function onRequestOptions() {
@@ -58,11 +60,33 @@ export async function onRequestGet(context: any) {
     await ensureReportsTable(client);
     const url = new URL(request.url);
     const zone = url.searchParams.get('zone');
+    const mine = url.searchParams.get('mine');
+    const email = url.searchParams.get('email');
+    const idsParam = url.searchParams.get('ids');
+
     let sql = 'SELECT * FROM community_reports WHERE 1=1';
     const args: any[] = [];
     if (zone && zone !== 'All') {
       sql += ' AND zone = ?';
       args.push(zone);
+    }
+    if (mine === '1') {
+      if (email) {
+        sql += ' AND LOWER(reporter_email) = ?';
+        args.push(email.trim().toLowerCase());
+      } else if (idsParam) {
+        const ids = idsParam
+          .split(',')
+          .map((s) => Number(s.trim()))
+          .filter((n) => Number.isInteger(n) && n > 0);
+        if (ids.length === 0) {
+          return json({ success: true, reports: [], source: 'turso' }, 200, CORS_HEADERS);
+        }
+        sql += ` AND id IN (${ids.map(() => '?').join(',')})`;
+        args.push(...ids);
+      } else {
+        return json({ success: true, reports: [], source: 'turso' }, 200, CORS_HEADERS);
+      }
     }
     sql += ' ORDER BY id DESC LIMIT 50';
     const res = await client.execute({ sql, args });
@@ -93,8 +117,8 @@ export async function onRequestPost(context: any) {
     const lng = body.lng !== undefined && body.lng !== null && body.lng !== '' ? Number(body.lng) : null;
     const now = new Date().toISOString();
     const res = await client.execute({
-      sql: `INSERT INTO community_reports (title, zone, category, severity, description, reporter_name, reporter_contact, photo_url, lat, lng, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`,
+      sql: `INSERT INTO community_reports (title, zone, category, severity, description, reporter_name, reporter_contact, reporter_email, photo_url, lat, lng, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`,
       args: [
         title,
         zone,
@@ -103,6 +127,7 @@ export async function onRequestPost(context: any) {
         description,
         body.reporter_name ? String(body.reporter_name).trim() : null,
         body.reporter_contact ? String(body.reporter_contact).trim() : null,
+        body.reporter_email ? String(body.reporter_email).trim().toLowerCase() : null,
         body.photo_url ? String(body.photo_url).trim() : null,
         Number.isFinite(lat) ? lat : null,
         Number.isFinite(lng) ? lng : null,

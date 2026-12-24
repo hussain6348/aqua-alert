@@ -10,8 +10,10 @@ import {
   CheckCircle2,
   PhoneCall,
   Map as MapIcon,
+  LogOut,
 } from 'lucide-react';
 import AquaMap, { MapPin as AquaMapPin } from '../components/AquaMap';
+import { getGuestReportIds, UserSession } from '../lib/userSession';
 
 interface AlertItem {
   id: number;
@@ -90,20 +92,33 @@ function statusBadge(status: string) {
   }
 }
 
-export default function AquaAlertHome() {
+interface AquaAlertHomeProps {
+  session: UserSession;
+  onOpenAreaSelector: () => void;
+  onSignOut: () => void;
+}
+
+export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }: AquaAlertHomeProps) {
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [reports, setReports] = useState<CommunityReport[]>([]);
-  const [selectedZone, setSelectedZone] = useState('All');
+  const [myReports, setMyReports] = useState<CommunityReport[]>([]);
+  const [selectedZone, setSelectedZone] = useState(session.preferred_zone || 'All');
   const [selectedSeverity, setSelectedSeverity] = useState('all');
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<string>('');
-  const [activeView, setActiveView] = useState<'feed' | 'complaints'>('feed');
+  const [activeView, setActiveView] = useState<'feed' | 'complaints' | 'my-reports'>('feed');
   const [showComplaintPins, setShowComplaintPins] = useState(false);
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [volunteerName, setVolunteerName] = useState('');
   const [volunteerContact, setVolunteerContact] = useState('');
   const [claimBusy, setClaimBusy] = useState(false);
   const [claimError, setClaimError] = useState('');
+
+  useEffect(() => {
+    if (session.preferred_zone) {
+      setSelectedZone(session.preferred_zone);
+    }
+  }, [session.preferred_zone]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -112,9 +127,18 @@ export default function AquaAlertHome() {
       if (selectedZone !== 'All') params.set('zone', selectedZone);
       if (selectedSeverity !== 'all') params.set('severity', selectedSeverity);
 
-      const [alertsRes, reportsRes] = await Promise.all([
+      const myParams = new URLSearchParams({ mine: '1' });
+      if (session.email) {
+        myParams.set('email', session.email);
+      } else {
+        const ids = getGuestReportIds();
+        if (ids.length > 0) myParams.set('ids', ids.join(','));
+      }
+
+      const [alertsRes, reportsRes, myRes] = await Promise.all([
         fetch(`/api/alerts?${params.toString()}`),
         fetch(`/api/reports${selectedZone !== 'All' ? `?zone=${encodeURIComponent(selectedZone)}` : ''}`),
+        fetch(`/api/reports?${myParams.toString()}`),
       ]);
 
       if (alertsRes.ok) {
@@ -125,13 +149,17 @@ export default function AquaAlertHome() {
         const rData = await reportsRes.json();
         setReports(Array.isArray(rData.reports) ? rData.reports : []);
       }
+      if (myRes.ok) {
+        const mData = await myRes.json();
+        setMyReports(Array.isArray(mData.reports) ? mData.reports : []);
+      }
       setLastUpdated(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
     } catch {
       // keep existing state on transient network error
     } finally {
       setLoading(false);
     }
-  }, [selectedZone, selectedSeverity]);
+  }, [selectedZone, selectedSeverity, session.email]);
 
   useEffect(() => {
     loadData();
@@ -257,9 +285,9 @@ export default function AquaAlertHome() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              onClick={() => setActiveView(activeView === 'feed' ? 'complaints' : 'feed')}
+              onClick={() => setActiveView(activeView === 'complaints' ? 'feed' : 'complaints')}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                 activeView === 'complaints'
                   ? 'border-sky-600 bg-sky-50 text-sky-700'
@@ -269,12 +297,28 @@ export default function AquaAlertHome() {
               {activeView === 'complaints' ? 'Live Alerts' : `Complaints (${reports.length})`}
             </button>
             <button
+              onClick={() => setActiveView(activeView === 'my-reports' ? 'feed' : 'my-reports')}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                activeView === 'my-reports'
+                  ? 'border-sky-600 bg-sky-50 text-sky-700'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              My Reports ({myReports.length})
+            </button>
+            <button
+              onClick={onOpenAreaSelector}
+              className="hidden md:inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+            >
+              <MapPin className="h-3.5 w-3.5 text-sky-600" />
+              Change Area
+            </button>
+            <button
               onClick={loadData}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
               title="Refresh live feed"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Refresh</span>
             </button>
             <Link
               to="/report"
@@ -283,6 +327,13 @@ export default function AquaAlertHome() {
               <PlusCircle className="h-3.5 w-3.5" />
               Report Issue
             </Link>
+            <button
+              onClick={onSignOut}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 transition"
+              title="Sign Out"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </header>
@@ -444,6 +495,48 @@ export default function AquaAlertHome() {
           )}
         </section>
           </>
+        ) : activeView === 'my-reports' ? (
+          /* My Reports View */
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-slate-900">
+                My Reports ({myReports.length})
+                <span className="ml-2 text-xs font-normal text-slate-500">
+                  {session.role === 'guest' ? '(Session-local guest submissions)' : `(${session.email})`}
+                </span>
+              </h2>
+              <Link to="/report" className="text-xs font-medium text-sky-600 hover:text-sky-700">
+                + Submit Report
+              </Link>
+            </div>
+
+            {myReports.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+                You have not submitted any reports yet.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {myReports.map((rep) => (
+                  <div key={rep.id} className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+                    {rep.photo_url && (
+                      <img src={rep.photo_url} alt={rep.title} className="h-40 w-full object-cover border-b border-slate-200" loading="lazy" />
+                    )}
+                    <div className="p-4 space-y-2 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700">{rep.zone}</span>
+                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${severityBadge(rep.severity)}`}>
+                          {rep.severity}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-semibold text-slate-900">{rep.title}</h3>
+                      <p className="text-xs text-slate-600 line-clamp-3">{rep.description}</p>
+                      <p className="text-[11px] text-slate-400">Status: {rep.status} · {formatTime(rep.created_at)}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         ) : (
           /* Community Complaints & Volunteer Claim View */
           <section className="space-y-4">

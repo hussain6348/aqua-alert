@@ -12,6 +12,7 @@ export const onRequest = async (context: any) => {
   const path = url.pathname.toLowerCase();
   if (
     path.endsWith('/auth') ||
+    path.endsWith('/me') ||
     path.endsWith('/book') ||
     path.endsWith('/order') ||
     path.endsWith('/reports') ||

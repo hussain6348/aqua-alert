@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Camera, CheckCircle2, Crosshair, Droplets, Loader2, MapPin, UploadCloud } from 'lucide-react';
 import AquaMap from '../components/AquaMap';
+import { saveGuestReportId, UserSession } from '../lib/userSession';
 
 const ZONES = ['North District', 'Riverfront', 'Eastside Heights', 'Downtown Core', 'West End'];
 const CATEGORIES = [
@@ -11,15 +12,20 @@ const CATEGORIES = [
   { value: 'quality', label: 'Discolored / Odor Water' },
 ];
 
-export default function ReportIssue() {
+interface ReportIssueProps {
+  session: UserSession;
+}
+
+export default function ReportIssue({ session }: ReportIssueProps) {
   const navigate = useNavigate();
+  const initialZone = session.preferred_zone && session.preferred_zone !== 'All' ? session.preferred_zone : ZONES[0];
   const [title, setTitle] = useState('');
-  const [zone, setZone] = useState(ZONES[0]);
+  const [zone, setZone] = useState(initialZone);
   const [category, setCategory] = useState('leak');
   const [severity, setSeverity] = useState('warning');
   const [description, setDescription] = useState('');
-  const [reporterName, setReporterName] = useState('');
-  const [reporterContact, setReporterContact] = useState('');
+  const [reporterName, setReporterName] = useState(session.role === 'google' ? session.name : '');
+  const [reporterContact, setReporterContact] = useState(session.role === 'google' && session.email ? session.email : '');
   const [photoUrl, setPhotoUrl] = useState('');
   const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -67,6 +73,7 @@ export default function ReportIssue() {
           description,
           reporter_name: reporterName,
           reporter_contact: reporterContact,
+          reporter_email: session.email || null,
           photo_url: photoUrl || null,
           lat: pickedCoords?.lat ?? null,
           lng: pickedCoords?.lng ?? null,
@@ -75,6 +82,9 @@ export default function ReportIssue() {
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to submit report');
+      }
+      if (data.id) {
+        saveGuestReportId(Number(data.id));
       }
       setSubmitted(true);
       setTimeout(() => navigate('/'), 1500);
