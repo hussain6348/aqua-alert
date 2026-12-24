@@ -24,8 +24,8 @@ export default function ReportIssue({ session }: ReportIssueProps) {
   const [category, setCategory] = useState('leak');
   const [severity, setSeverity] = useState('warning');
   const [description, setDescription] = useState('');
-  const [reporterName, setReporterName] = useState(session.role === 'google' ? session.name : '');
-  const [reporterContact, setReporterContact] = useState(session.role === 'google' && session.email ? session.email : '');
+  const [reporterName, setReporterName] = useState(session.role !== 'guest' ? session.name : '');
+  const [reporterContact, setReporterContact] = useState(session.role !== 'guest' && session.email ? session.email : '');
   const [photoUrl, setPhotoUrl] = useState('');
   const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [uploading, setUploading] = useState(false);

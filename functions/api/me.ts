@@ -27,19 +27,6 @@ async function ensureProfilesTable(client: any) {
   `);
 }
 
-function decodeJwtPayload(token: string): any | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-    const decoded = atob(padded);
-    return JSON.parse(decoded);
-  } catch {
-    return null;
-  }
-}
-
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
@@ -86,59 +73,6 @@ export async function onRequestPost(context: any) {
 
     if (action === 'guest') {
       const session = { role: 'guest', name: 'Guest', email: null, preferred_zone: null };
-      return json({ success: true, session }, 200, CORS_HEADERS);
-    }
-
-    if (action === 'google') {
-      const credential = String(body.credential || '').trim();
-      if (!credential) {
-        return json({ success: false, error: 'Missing Google credential' }, 400, CORS_HEADERS);
-      }
-
-      let email = '';
-      let name = '';
-
-      // Verify with Google tokeninfo when possible, fallback to JWT payload decode
-      try {
-        const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
-        if (verifyRes.ok) {
-          const info = await verifyRes.json();
-          email = String(info.email || '').trim().toLowerCase();
-          name = String(info.name || info.email || 'Google User').trim();
-        }
-      } catch {
-        // ignore network error and fallback to JWT decode
-      }
-
-      if (!email) {
-        const payload = decodeJwtPayload(credential);
-        if (!payload?.email) {
-          return json({ success: false, error: 'Invalid Google ID token' }, 401, CORS_HEADERS);
-        }
-        email = String(payload.email).trim().toLowerCase();
-        name = String(payload.name || payload.email || 'Google User').trim();
-      }
-
-      let preferredZone: string | null = null;
-      const client = getTursoClient(env);
-      if (client) {
-        await ensureProfilesTable(client);
-        const existing = await client.execute({
-          sql: 'SELECT preferred_zone FROM user_profiles WHERE email = ?',
-          args: [email],
-        });
-        preferredZone = (existing.rows?.[0]?.preferred_zone as string) || null;
-
-        const now = new Date().toISOString();
-        await client.execute({
-          sql: `INSERT INTO user_profiles (email, name, role, preferred_zone, updated_at)
-                VALUES (?, ?, 'google', ?, ?)
-                ON CONFLICT(email) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`,
-          args: [email, name, preferredZone, now],
-        });
-      }
-
-      const session = { role: 'google', name, email, preferred_zone: preferredZone };
       return json({ success: true, session }, 200, CORS_HEADERS);
     }
 

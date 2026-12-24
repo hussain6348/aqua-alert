@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Camera,
@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
-import { loginAsGuest, loginWithGoogleCredential, UserSession } from '../lib/userSession';
+import { loginAsGuest, UserSession } from '../lib/userSession';
 
 interface LoginGateProps {
   onAuthenticated: (session: UserSession) => void;
@@ -42,8 +42,6 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
   const [error, setError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const googleBtnRef = useRef<HTMLDivElement | null>(null);
-  const googleClientId = (import.meta as any)?.env?.VITE_GOOGLE_CLIENT_ID || '';
 
   useEffect(() => {
     if (paused) return;
@@ -52,48 +50,6 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
     }, 4500);
     return () => clearInterval(timer);
   }, [paused]);
-
-  useEffect(() => {
-    if (!googleClientId || !googleBtnRef.current) return;
-    const scriptId = 'google-gsi-client';
-    const initGsi = () => {
-      const g = (window as any).google;
-      if (!g?.accounts?.id || !googleBtnRef.current) return;
-      g.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: async (response: any) => {
-          if (!response?.credential) return;
-          setLoading(true);
-          setError('');
-          try {
-            const session = await loginWithGoogleCredential(response.credential);
-            onAuthenticated(session);
-          } catch (err: any) {
-            setError(err?.message || 'Google sign-in failed');
-          } finally {
-            setLoading(false);
-          }
-        },
-      });
-      g.accounts.id.renderButton(googleBtnRef.current, {
-        theme: 'outline',
-        size: 'large',
-        width: 320,
-      });
-    };
-
-    if (!document.getElementById(scriptId)) {
-      const script = document.createElement('script');
-      script.id = scriptId;
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.defer = true;
-      script.onload = initGsi;
-      document.body.appendChild(script);
-    } else {
-      initGsi();
-    }
-  }, [googleClientId, onAuthenticated]);
 
   async function handleGuest() {
     setLoading(true);
@@ -194,16 +150,6 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
           )}
 
           <div className="space-y-3">
-            {googleClientId ? (
-              <div className="flex justify-center">
-                <div ref={googleBtnRef} />
-              </div>
-            ) : (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-500 text-center">
-                Google Sign-In is available when <code className="text-slate-700">VITE_GOOGLE_CLIENT_ID</code> is configured.
-              </div>
-            )}
-
             <button
               type="button"
               disabled={loading}
@@ -217,12 +163,12 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
 
           {/* Permission Summary */}
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5 text-xs text-slate-600">
-            <p className="font-semibold text-slate-800">Role Permissions</p>
+            <p className="font-semibold text-slate-800">Access Summary</p>
             <p>
-              <strong className="text-slate-800">Google Account:</strong> Saved zone across devices, My Reports from Turso, auto-filled identity, and volunteer Claim to Solve.
+              <strong className="text-slate-800">Guest:</strong> View live alerts, interactive map, and complaints, submit reports with R2 photos, claim complaints, and track your submissions.
             </p>
             <p>
-              <strong className="text-slate-800">Guest:</strong> View alerts, map, and complaints, submit reports, and track session-local submissions.
+              <strong className="text-slate-800">Admin:</strong> Manage official alerts and dispatch operations.
             </p>
           </div>
 

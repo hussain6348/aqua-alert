@@ -1,4 +1,4 @@
-export type UserRole = 'guest' | 'google' | 'admin';
+export type UserRole = 'guest' | 'admin';
 
 export interface UserSession {
   role: UserRole;
@@ -48,22 +48,8 @@ export async function loginAsGuest(): Promise<UserSession> {
   return data.session;
 }
 
-export async function loginWithGoogleCredential(credential: string): Promise<UserSession> {
-  const res = await fetch('/api/me', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'google', credential }),
-  });
-  const data = await res.json();
-  if (!res.ok || !data.success) {
-    throw new Error(data.error || 'Google sign-in failed');
-  }
-  saveStoredSession(data.session);
-  return data.session;
-}
-
 export async function updatePreferredZone(session: UserSession, zone: string): Promise<UserSession> {
-  if (session.role === 'google' && session.email) {
+  if (session.email) {
     await fetch('/api/me', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
