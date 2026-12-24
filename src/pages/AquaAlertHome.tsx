@@ -570,9 +570,9 @@ export default function AquaAlertHome() {
         <footer className="rounded-xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
           <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
             <PhoneCall className="h-3.5 w-3.5 text-sky-600" />
-            24/7 Water &amp; Sewer Dispatch: <strong className="text-slate-900">311</strong> · Life-Safety Flooding: <strong className="text-slate-900">911</strong>
+            Municipal Water &amp; Sewer Operations
           </span>
-          <span className="text-slate-500">Boil water 1 min if pressure &lt; 20 PSI. Never drive through flooded underpasses.</span>
+          <span className="text-slate-500">Report active leaks or pressure drops using the issue form above.</span>
         </footer>
       </main>
     </div>
