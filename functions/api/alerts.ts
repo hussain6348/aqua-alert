@@ -8,53 +8,6 @@ const CORS_HEADERS = {
   'Cache-Control': 'no-store, no-cache, max-age=0, must-revalidate',
 };
 
-const SEED_ALERTS = [
-  {
-    title: 'Main Trunk Line Pressure Drop',
-    zone: 'North District',
-    category: 'outage',
-    severity: 'critical',
-    status: 'restoring',
-    description: 'Emergency valve isolation on 24-inch transmission main. Crews are pressure-testing bypass line.',
-    outage_start: '2026-12-24T18:30:00Z',
-    estimated_restoration: '2026-12-25T04:00:00Z',
-    restoration_progress: 65,
-  },
-  {
-    title: 'Flash Flood Advisory — Low-Lying Underpasses',
-    zone: 'Riverfront',
-    category: 'flood',
-    severity: 'critical',
-    status: 'active',
-    description: 'Stormwater drainage at 88% capacity. Avoid Riverfront Blvd & Canal Underpass until runoff subsides.',
-    outage_start: '2026-12-24T21:15:00Z',
-    estimated_restoration: '2026-12-25T06:00:00Z',
-    restoration_progress: 25,
-  },
-  {
-    title: 'Scheduled Reservoir Chlorination Flush',
-    zone: 'Eastside Heights',
-    category: 'quality',
-    severity: 'warning',
-    status: 'investigating',
-    description: 'Temporary cloudiness or mild chlorine odor expected. Safe for flushing; boil advisory not required.',
-    outage_start: '2026-12-24T22:00:00Z',
-    estimated_restoration: '2026-12-25T03:00:00Z',
-    restoration_progress: 45,
-  },
-  {
-    title: 'Pump Station #4 Restored to Normal Pressure',
-    zone: 'Downtown Core',
-    category: 'maintenance',
-    severity: 'resolved',
-    status: 'resolved',
-    description: 'Backup generator handoff completed and normal 58 PSI distribution pressure verified.',
-    outage_start: '2026-12-24T14:00:00Z',
-    estimated_restoration: '2026-12-24T19:30:00Z',
-    restoration_progress: 100,
-  },
-];
-
 function getTursoClient(env: any) {
   const url = (env?.TURSO_DATABASE_URL || '').trim();
   const authToken = (env?.TURSO_AUTH_TOKEN || '').trim();
@@ -84,31 +37,6 @@ async function ensureAlertsTable(client: any) {
 
   try { await client.execute('ALTER TABLE alerts ADD COLUMN lat REAL'); } catch {}
   try { await client.execute('ALTER TABLE alerts ADD COLUMN lng REAL'); } catch {}
-
-  const countRes = await client.execute('SELECT COUNT(*) as cnt FROM alerts');
-  const cnt = Number(countRes.rows?.[0]?.cnt ?? 0);
-  if (cnt === 0) {
-    const now = new Date().toISOString();
-    for (const item of SEED_ALERTS) {
-      await client.execute({
-        sql: `INSERT INTO alerts (title, zone, category, severity, status, description, outage_start, estimated_restoration, restoration_progress, created_at, updated_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        args: [
-          item.title,
-          item.zone,
-          item.category,
-          item.severity,
-          item.status,
-          item.description,
-          item.outage_start,
-          item.estimated_restoration,
-          item.restoration_progress,
-          now,
-          now,
-        ],
-      });
-    }
-  }
 }
 
 export async function onRequestOptions() {
