@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Camera, CheckCircle2, Crosshair, Droplets, Loader2, MapPin, UploadCloud } from 'lucide-react';
 import AquaMap from '../components/AquaMap';
 import { saveGuestReportId, UserSession } from '../lib/userSession';
+import { ALL_AREAS_FLAT } from '../config/locations';
 
-const ZONES = ['North District', 'Riverfront', 'Eastside Heights', 'Downtown Core', 'West End'];
+const ZONES = ALL_AREAS_FLAT;
 const CATEGORIES = [
   { value: 'leak', label: 'Pipe Leak / Main Break' },
   { value: 'flood', label: 'Street Flooding / Drainage' },

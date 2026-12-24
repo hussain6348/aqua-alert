@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import AquaMap, { MapPin as AquaMapPin } from '../components/AquaMap';
 import { getGuestReportIds, UserSession } from '../lib/userSession';
+import { ALL_AREAS_FLAT } from '../config/locations';
 
 interface AlertItem {
   id: number;
@@ -49,7 +50,7 @@ interface CommunityReport {
   created_at: string;
 }
 
-const ZONES = ['All', 'North District', 'Riverfront', 'Eastside Heights', 'Downtown Core', 'West End'];
+const ZONES = ['All', ...ALL_AREAS_FLAT];
 const SEVERITIES = [
   { value: 'all', label: 'All Severities' },
   { value: 'critical', label: 'Critical' },
