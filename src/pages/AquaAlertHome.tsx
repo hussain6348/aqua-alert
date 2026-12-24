@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Droplets,
   AlertTriangle,
+  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -692,12 +693,22 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
           /* My Reports Slide Rail */
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-slate-900">
-                My Reports ({myReports.length})
-                <span className="ml-2 text-xs font-normal text-slate-500">
-                  {session.role === 'guest' ? '(Session-local guest submissions)' : `(${session.email})`}
-                </span>
-              </h2>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveView('feed')}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back
+                </button>
+                <h2 className="text-base font-semibold text-slate-900">
+                  My Reports ({myReports.length})
+                  <span className="ml-2 text-xs font-normal text-slate-500">
+                    {session.role === 'guest' ? '(Session-local guest submissions)' : `(${session.email})`}
+                  </span>
+                </h2>
+              </div>
               <div className="flex items-center gap-2">
                 {myReports.length > 0 && (
                   <>
@@ -770,7 +781,17 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
           /* Community Complaints Slide Rail & Volunteer Claim View */
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-slate-900">Community Complaints ({reports.length})</h2>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveView('feed')}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back
+                </button>
+                <h2 className="text-base font-semibold text-slate-900">Community Complaints ({reports.length})</h2>
+              </div>
               <div className="flex items-center gap-2">
                 {reports.length > 0 && (
                   <>
