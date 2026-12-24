@@ -86,14 +86,14 @@ export default function ReportIssue() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-950/90">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white">
+          <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900">
             <ArrowLeft className="h-4 w-4" />
             Back to Live Feed
           </Link>
-          <div className="flex items-center gap-2 text-sky-400 font-semibold text-sm">
+          <div className="flex items-center gap-2 text-sky-600 font-semibold text-sm">
             <Droplets className="h-4 w-4" />
             Aqua Alert
           </div>
@@ -101,45 +101,45 @@ export default function ReportIssue() {
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8">
-          <h1 className="text-xl font-bold text-white">Report a Water Leak, Flood, or Outage</h1>
-          <p className="mt-1 text-sm text-slate-400">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <h1 className="text-xl font-bold text-slate-900">Report a Water Leak, Flood, or Outage</h1>
+          <p className="mt-1 text-sm text-slate-500">
             Reports appear on the community feed and help dispatch crews prioritize repairs.
           </p>
 
           {submitted ? (
-            <div className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-6 text-center space-y-2">
-              <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
-              <p className="text-base font-semibold text-emerald-200">Report Submitted</p>
-              <p className="text-xs text-emerald-300/80">Redirecting to the live alert feed...</p>
+            <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-2">
+              <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" />
+              <p className="text-base font-semibold text-emerald-800">Report Submitted</p>
+              <p className="text-xs text-emerald-700">Redirecting to the live alert feed...</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-6 space-y-5">
               {error && (
-                <div className="rounded-lg border border-red-500/30 bg-red-950/40 px-4 py-3 text-xs text-red-200">
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
                   {error}
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Issue Title *</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">Issue Title *</label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., Burst water main near 5th & Pine"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Zone / Neighborhood *</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Zone / Neighborhood *</label>
                   <select
                     value={zone}
                     onChange={(e) => setZone(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
                   >
                     {ZONES.map((z) => (
                       <option key={z} value={z}>{z}</option>
@@ -148,11 +148,11 @@ export default function ReportIssue() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Category</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Category</label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c.value} value={c.value}>{c.label}</option>
@@ -161,11 +161,11 @@ export default function ReportIssue() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Severity</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Severity</label>
                   <select
                     value={severity}
                     onChange={(e) => setSeverity(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
                   >
                     <option value="warning">Warning</option>
                     <option value="critical">Critical</option>
@@ -175,22 +175,22 @@ export default function ReportIssue() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Description &amp; Location Details *</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">Description &amp; Location Details *</label>
                 <textarea
                   required
                   rows={4}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe water flow, street intersection, or pressure loss..."
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none"
                 />
               </div>
 
               {/* Map Location Picker */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-slate-300 inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-sky-400" />
+                  <label className="text-xs font-medium text-slate-700 inline-flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-sky-600" />
                     Pin Location on Map (Click map to set coordinates)
                   </label>
                   <button
@@ -210,7 +210,7 @@ export default function ReportIssue() {
                         () => setError('Unable to retrieve your current location.')
                       );
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-sky-300 hover:bg-slate-800 transition"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] text-sky-700 hover:bg-slate-50 transition"
                   >
                     <Crosshair className="h-3 w-3" /> Use My Location
                   </button>
@@ -220,7 +220,7 @@ export default function ReportIssue() {
                   onPick={(lat, lng) => setPickedCoords({ lat, lng })}
                   heightClass="h-64"
                 />
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-500">
                   {pickedCoords
                     ? `Selected coordinates: ${pickedCoords.lat}, ${pickedCoords.lng}`
                     : 'No coordinates selected yet (optional).'}
@@ -229,50 +229,50 @@ export default function ReportIssue() {
 
               {/* R2 Photo Upload */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Photo Evidence (Optional, R2 Upload)</label>
-                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 px-4 py-5 text-xs text-slate-300 hover:border-sky-500 transition">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">Photo Evidence (Optional, R2 Upload)</label>
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-xs text-slate-600 hover:border-sky-500 transition">
                   {uploading ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin text-sky-400" />
+                      <Loader2 className="h-4 w-4 animate-spin text-sky-600" />
                       Uploading to Cloudflare R2...
                     </>
                   ) : photoUrl ? (
                     <>
-                      <Camera className="h-4 w-4 text-emerald-400" />
+                      <Camera className="h-4 w-4 text-emerald-600" />
                       Photo uploaded! Click to replace
                     </>
                   ) : (
                     <>
-                      <UploadCloud className="h-4 w-4 text-sky-400" />
+                      <UploadCloud className="h-4 w-4 text-sky-600" />
                       Click to upload a photo (JPG/PNG/WebP, max 10MB)
                     </>
                   )}
                   <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
                 </label>
                 {photoUrl && (
-                  <img src={photoUrl} alt="Uploaded preview" className="mt-3 h-36 rounded-xl object-cover border border-slate-800" />
+                  <img src={photoUrl} alt="Uploaded preview" className="mt-3 h-36 rounded-xl object-cover border border-slate-200" />
                 )}
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Your Name (Optional)</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Your Name (Optional)</label>
                   <input
                     type="text"
                     value={reporterName}
                     onChange={(e) => setReporterName(e.target.value)}
                     placeholder="Alex M."
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Contact (Optional)</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Contact (Optional)</label>
                   <input
                     type="text"
                     value={reporterContact}
                     onChange={(e) => setReporterContact(e.target.value)}
                     placeholder="Phone or email"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -280,7 +280,7 @@ export default function ReportIssue() {
               <button
                 type="submit"
                 disabled={submitting || uploading}
-                className="w-full rounded-xl bg-sky-500 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50 transition"
+                className="w-full rounded-xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50 transition shadow-sm"
               >
                 {submitting ? 'Submitting Report...' : 'Submit Community Report'}
               </button>

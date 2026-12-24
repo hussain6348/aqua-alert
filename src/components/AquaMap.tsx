@@ -147,7 +147,7 @@ export default function AquaMap({
   return (
     <div
       ref={containerRef}
-      className={`w-full ${heightClass} rounded-xl overflow-hidden border border-slate-800 z-0`}
+      className={`w-full ${heightClass} rounded-xl overflow-hidden border border-slate-200 bg-white z-0`}
     />
   );
 }
