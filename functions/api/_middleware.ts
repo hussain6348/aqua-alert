@@ -13,7 +13,9 @@ export const onRequest = async (context: any) => {
   if (
     path.endsWith('/auth') ||
     path.endsWith('/book') ||
-    path.endsWith('/order')
+    path.endsWith('/order') ||
+    path.endsWith('/reports') ||
+    path.endsWith('/report-upload')
   ) {
     return await context.next();
   }
