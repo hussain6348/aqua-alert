@@ -70,6 +70,31 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
           0% { background-position: 0% 50%; }
           100% { background-position: 220% 50%; }
         }
+        @keyframes aquaHeartbeat {
+          0%, 100% { transform: scale(1); }
+          12% { transform: scale(1.045); }
+          22% { transform: scale(1); }
+          32% { transform: scale(1.03); }
+          44% { transform: scale(1); }
+        }
+        @keyframes aquaCtaHalo {
+          0% { transform: scale(1); opacity: 0.55; }
+          45%, 100% { transform: scale(1.16, 1.38); opacity: 0; }
+        }
+        .aqua-cta-primary {
+          position: relative;
+          background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #0369a1 100%);
+          box-shadow: 0 10px 26px -6px rgba(2, 132, 199, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+        }
+        .aqua-cta-primary::after {
+          content: '';
+          position: absolute;
+          inset: -2px;
+          border-radius: 0.85rem;
+          border: 2px solid rgba(14, 165, 233, 0.5);
+          pointer-events: none;
+          opacity: 0;
+        }
         .aqua-hero-shimmer {
           color: var(--aqua-ink);
         }
@@ -95,6 +120,12 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
           .aqua-hero-shimmer {
             animation: aquaShimmerSweep 8s linear infinite;
           }
+          .aqua-cta-primary {
+            animation: aquaHeartbeat 2.6s ease-in-out infinite;
+          }
+          .aqua-cta-primary::after {
+            animation: aquaCtaHalo 2.6s ease-out infinite;
+          }
         }
         @media (prefers-reduced-motion: reduce) {
           .aqua-hero-shimmer {
@@ -103,6 +134,14 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
             -webkit-background-clip: border-box;
             -webkit-text-fill-color: currentColor;
             color: var(--aqua-ink);
+          }
+          .aqua-cta-primary {
+            animation: none;
+            transform: scale(1);
+          }
+          .aqua-cta-primary::after {
+            animation: none;
+            opacity: 0;
           }
         }
       `}</style>
@@ -203,8 +242,7 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
                 type="button"
                 disabled={loading}
                 onClick={handleGuest}
-                className="inline-flex items-center gap-2.5 rounded-xl px-6 py-3.5 text-sm font-semibold text-white transition shadow-sm disabled:opacity-50"
-                style={{ backgroundColor: 'var(--aqua-primary)' }}
+                className="aqua-cta-primary inline-flex items-center gap-2.5 rounded-xl px-6 py-3.5 text-sm font-semibold text-white transition disabled:opacity-50"
               >
                 <span>{loading ? 'Entering Portal...' : 'Continue as Guest'}</span>
                 <ArrowRight className="h-4 w-4" />
