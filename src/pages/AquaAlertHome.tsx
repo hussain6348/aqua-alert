@@ -103,6 +103,7 @@ export default function AquaAlertHome() {
   const [volunteerName, setVolunteerName] = useState('');
   const [volunteerContact, setVolunteerContact] = useState('');
   const [claimBusy, setClaimBusy] = useState(false);
+  const [claimError, setClaimError] = useState('');
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -186,6 +187,7 @@ export default function AquaAlertHome() {
     e.preventDefault();
     if (!volunteerName.trim()) return;
     setClaimBusy(true);
+    setClaimError('');
     try {
       const res = await fetch('/api/reports', {
         method: 'PATCH',
@@ -197,12 +199,16 @@ export default function AquaAlertHome() {
           claimed_contact: volunteerContact.trim() || null,
         }),
       });
-      if (res.ok) {
-        setClaimingId(null);
-        setVolunteerName('');
-        setVolunteerContact('');
-        await loadData();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to claim complaint');
       }
+      setClaimingId(null);
+      setVolunteerName('');
+      setVolunteerContact('');
+      await loadData();
+    } catch (err: any) {
+      setClaimError(err?.message || 'Failed to claim complaint');
     } finally {
       setClaimBusy(false);
     }
@@ -210,15 +216,20 @@ export default function AquaAlertHome() {
 
   async function handleReleaseClaim(reportId: number) {
     setClaimBusy(true);
+    setClaimError('');
     try {
       const res = await fetch('/api/reports', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: reportId, action: 'release' }),
       });
-      if (res.ok) {
-        await loadData();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to release claim');
       }
+      await loadData();
+    } catch (err: any) {
+      setClaimError(err?.message || 'Failed to release claim');
     } finally {
       setClaimBusy(false);
     }
@@ -442,6 +453,12 @@ export default function AquaAlertHome() {
                 + Submit Report
               </Link>
             </div>
+
+            {claimError && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                {claimError}
+              </div>
+            )}
 
             {reports.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">

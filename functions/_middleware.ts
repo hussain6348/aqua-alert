@@ -56,15 +56,15 @@ export const onRequest = async (context: any) => {
   }
 
   // 4. Fail-Open Turso Database Fetch
-  let businessName = 'Huzada Booking';
-  let businessDesc = 'Professional Appointments Tailored to You';
+  let businessName = 'Aqua Alert';
+  let businessDesc = 'Municipal Water, Flood & Supply Status';
   let businessLogo = '';
   let businessHero = '';
-  let businessAddress = '811 6th St N #200, Texas City, TX 77590';
-  let businessPhone = '+1 (409) 256-3597';
-  let businessHours = 'Mon–Sat, 9:00 AM – 6:00 PM';
-  let businessRating = '4.9';
-  let businessReviewCount = '48+';
+  let businessAddress = '';
+  let businessPhone = '311';
+  let businessHours = '24/7 Dispatch';
+  let businessRating = '';
+  let businessReviewCount = '';
   let businessCurrency = 'USD';
 
   try {

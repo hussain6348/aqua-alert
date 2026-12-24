@@ -3,7 +3,7 @@ import { requireAdmin, json } from '../_lib/guard';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Token',
   'Cache-Control': 'no-store, no-cache, max-age=0, must-revalidate',
 };

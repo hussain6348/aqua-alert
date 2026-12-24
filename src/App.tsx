@@ -21,7 +21,7 @@ export default function App() {
           <Route path="/" element={<AquaAlertHome />} />
           <Route path="/report" element={<ReportIssue />} />
           <Route path="/admin" element={<Admin />} />
-          <Route path="/login" element={<AdminLogin onLogin={() => {}} />} />
+          <Route path="/login" element={<AdminLogin />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </React.Suspense>

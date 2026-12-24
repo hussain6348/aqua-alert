@@ -33,6 +33,11 @@ export async function onRequestPost(context: any) {
       return json({ error: 'No valid image file provided', success: false }, 400, CORS_HEADERS);
     }
 
+    const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+      return json({ error: 'Only JPG, PNG, and WebP images are allowed', success: false }, 415, CORS_HEADERS);
+    }
+
     if (file.size > 10 * 1024 * 1024) {
       return json({ error: 'Image must be under 10MB', success: false }, 400, CORS_HEADERS);
     }
