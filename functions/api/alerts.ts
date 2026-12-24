@@ -3,7 +3,7 @@ import { requireAdmin, json } from '../_lib/guard';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Token',
   'Cache-Control': 'no-store, no-cache, max-age=0, must-revalidate',
 };
@@ -113,5 +113,34 @@ export async function onRequestPost(context: any) {
     return json({ success: true, id: Number(res.lastInsertRowid) }, 201, CORS_HEADERS);
   } catch (err: any) {
     return json({ success: false, error: err?.message || 'Failed to create alert' }, 500, CORS_HEADERS);
+  }
+}
+
+export async function onRequestDelete(context: any) {
+  const { request, env } = context;
+  const denied = await requireAdmin(request, env);
+  if (denied) return denied;
+
+  const client = getTursoClient(env);
+  if (!client) {
+    return json({ success: false, error: 'Database not configured' }, 503, CORS_HEADERS);
+  }
+
+  try {
+    await ensureAlertsTable(client);
+    const url = new URL(request.url);
+    const id = Number(url.searchParams.get('id'));
+    if (!Number.isFinite(id) || id <= 0) {
+      return json({ success: false, error: 'Valid alert id is required' }, 400, CORS_HEADERS);
+    }
+
+    await client.execute({
+      sql: 'DELETE FROM alerts WHERE id = ?',
+      args: [id],
+    });
+
+    return json({ success: true, deleted_id: id }, 200, CORS_HEADERS);
+  } catch (err: any) {
+    return json({ success: false, error: err?.message || 'Failed to delete alert' }, 500, CORS_HEADERS);
   }
 }
