@@ -220,11 +220,22 @@ export default function ReportIssue() {
                   onPick={(lat, lng) => setPickedCoords({ lat, lng })}
                   heightClass="h-64"
                 />
-                <p className="text-[11px] text-slate-500">
-                  {pickedCoords
-                    ? `Selected coordinates: ${pickedCoords.lat}, ${pickedCoords.lng}`
-                    : 'No coordinates selected yet (optional).'}
-                </p>
+                <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>
+                    {pickedCoords
+                      ? `Coordinates: ${pickedCoords.lat}, ${pickedCoords.lng}`
+                      : 'Click map to set coordinates (optional).'}
+                  </span>
+                  {pickedCoords && (
+                    <button
+                      type="button"
+                      onClick={() => setPickedCoords(null)}
+                      className="text-slate-500 hover:text-slate-800 underline"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* R2 Photo Upload */}

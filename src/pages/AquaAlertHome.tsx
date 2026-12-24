@@ -3,16 +3,12 @@ import { Link } from 'react-router-dom';
 import {
   Droplets,
   AlertTriangle,
-  ShieldAlert,
   Clock,
   MapPin,
   RefreshCw,
   PlusCircle,
   CheckCircle2,
   PhoneCall,
-  Info,
-  Wrench,
-  Waves,
   Map as MapIcon,
 } from 'lucide-react';
 import AquaMap, { MapPin as AquaMapPin } from '../components/AquaMap';
@@ -175,23 +171,30 @@ export default function AquaAlertHome() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Header */}
+      {/* Compact Civic Top Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 border border-sky-200 text-sky-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-600 text-white">
               <Droplets className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900">Aqua Alert</h1>
-              <p className="text-xs text-slate-500">Real-Time Water, Flood &amp; Supply Status</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-base font-bold tracking-tight text-slate-900">Aqua Alert</h1>
+                <span className="hidden sm:inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                  {activeCount} active · {criticalCount} critical · {reports.length} reports
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Municipal Water, Flood &amp; Supply Status {lastUpdated ? `· Synced ${lastUpdated}` : ''}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={loadData}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
               title="Refresh live feed"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -199,48 +202,18 @@ export default function AquaAlertHome() {
             </button>
             <Link
               to="/report"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-700 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 transition"
             >
-              <PlusCircle className="h-4 w-4" />
-              Report Leak / Issue
+              <PlusCircle className="h-3.5 w-3.5" />
+              Report Issue
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-8">
-        {/* Live Summary Banner */}
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span>Active Incidents</span>
-              <Waves className="h-4 w-4 text-sky-600" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{activeCount}</p>
-            <p className="mt-1 text-xs text-slate-500">Updated {lastUpdated || 'just now'}</p>
-          </div>
-
-          <div className="rounded-2xl border border-red-200 bg-red-50/70 p-4 shadow-sm">
-            <div className="flex items-center justify-between text-xs text-red-700 font-medium">
-              <span>Critical Alerts</span>
-              <ShieldAlert className="h-4 w-4 text-red-600" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-red-800">{criticalCount}</p>
-            <p className="mt-1 text-xs text-red-600">Immediate attention / flood advisories</p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span>Community Reports</span>
-              <Wrench className="h-4 w-4 text-amber-600" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{reports.length}</p>
-            <p className="mt-1 text-xs text-slate-500">Citizen-submitted leaks &amp; outages</p>
-          </div>
-        </section>
-
+      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 space-y-6">
         {/* Zone & Severity Filters */}
-        <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 mr-1">
               <MapPin className="h-3.5 w-3.5 text-sky-600" /> Zone:
@@ -427,38 +400,14 @@ export default function AquaAlertHome() {
           )}
         </section>
 
-        {/* Emergency & Safety Info Cards */}
-        <section className="space-y-3">
-          <h2 className="text-base font-semibold text-slate-900">Emergency &amp; Water Safety Guidance</h2>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sky-800 font-semibold text-sm">
-                <Info className="h-4 w-4 text-sky-600" /> Boil Water Advisory
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                If pressure drops below 20 PSI or a boil advisory is issued, bring tap water to a rolling boil for at least 1 minute before drinking or cooking.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-2">
-              <div className="flex items-center gap-2 text-amber-800 font-semibold text-sm">
-                <AlertTriangle className="h-4 w-4 text-amber-600" /> Flood &amp; Underpass Safety
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                Never drive or walk through flooded underpasses. Just 12 inches of moving water can carry away a vehicle.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-red-200 bg-red-50/70 p-4 space-y-2">
-              <div className="flex items-center gap-2 text-red-800 font-semibold text-sm">
-                <PhoneCall className="h-4 w-4 text-red-600" /> 24/7 Water Dispatch
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                For ruptured mains, sewage backups, or life-safety flooding, call Municipal Water Dispatch at <span className="font-semibold text-slate-900">311</span> or <span className="font-semibold text-slate-900">911</span>.
-              </p>
-            </div>
-          </div>
-        </section>
+        {/* Compact Dispatch Footer */}
+        <footer className="rounded-xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
+            <PhoneCall className="h-3.5 w-3.5 text-sky-600" />
+            24/7 Water &amp; Sewer Dispatch: <strong className="text-slate-900">311</strong> · Life-Safety Flooding: <strong className="text-slate-900">911</strong>
+          </span>
+          <span className="text-slate-500">Boil water 1 min if pressure &lt; 20 PSI. Never drive through flooded underpasses.</span>
+        </footer>
       </main>
     </div>
   );
