@@ -1,17 +1,17 @@
 {
-  "business_name": "Huzada Booking",
-  "tagline": "Professional Appointments Tailored to You",
-  "display_phone": "+1 (409) 256-3597",
+  "business_name": "Aqua Alert",
+  "tagline": "Curated Products & Premium Essentials",
+  "display_phone": "",
   "currency_code": "USD",
   "currency_symbol": "$",
-  "studio_address": "811 6th St N #200, Texas City, TX 77590",
+  "studio_address": "",
   "operating_hours": "Mon–Sat, 9:00 AM – 6:00 PM",
-  "google_maps_link": "https://maps.google.com/",
+  "google_maps_link": "",
   "rating_score": "4.9",
   "review_count": "48+",
-  "announcement_banner": "⚡ FAST & RELIABLE APPOINTMENTS • BOOK YOUR SESSION TODAY ⚡",
-  "hero_headline": "Masterful Aesthetics. Precision Appointments.",
-  "hero_subheadline": "Experience bespoke styling, clinical aesthetics, and attentive care designed around your rhythm.",
-  "about_description": "We combine years of specialized craft with dedicated personal attention to deliver an unhurried, exceptional client experience.",
-  "cta_headline": "Ready to Schedule Your Appointment?"
+  "announcement_banner": "⚡ EXPRESS SERVICE AVAILABLE • AQUA ALERT ⚡",
+  "hero_headline": "Aqua Alert. Built for Everyday Craft.",
+  "hero_subheadline": "Explore curated products & premium essentials with a smooth, dependable customer experience.",
+  "about_description": "Aqua Alert focuses on curated products & premium essentials, delivering clean quality and attentive service.",
+  "cta_headline": "Ready for an Exceptional Experience?"
 }
