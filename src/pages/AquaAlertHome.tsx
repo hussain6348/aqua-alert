@@ -109,6 +109,7 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
   const [activeView, setActiveView] = useState<'feed' | 'complaints' | 'my-reports'>('feed');
   const [showComplaintPins, setShowComplaintPins] = useState(false);
   const [showUnmapped, setShowUnmapped] = useState(false);
+  const [focusedAlertId, setFocusedAlertId] = useState<number | null>(null);
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [volunteerName, setVolunteerName] = useState('');
   const [volunteerContact, setVolunteerContact] = useState('');
@@ -170,6 +171,14 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
 
   const activeCount = alerts.filter((a) => a.status !== 'resolved').length;
   const criticalCount = alerts.filter((a) => a.severity === 'critical' && a.status !== 'resolved').length;
+  const warningCount = alerts.filter((a) => a.severity === 'warning' && a.status !== 'resolved').length;
+  const resolvedCount = alerts.filter((a) => a.severity === 'resolved' || a.status === 'resolved').length;
+
+  const focusedAlert = alerts.find((a) => a.id === focusedAlertId) || null;
+  const focusedPin =
+    focusedAlert && typeof focusedAlert.lat === 'number' && typeof focusedAlert.lng === 'number'
+      ? { lat: focusedAlert.lat, lng: focusedAlert.lng }
+      : null;
 
   const hasValidCoords = (lat?: number | null, lng?: number | null) =>
     typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng);
@@ -411,7 +420,35 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
         </section>
 
         {activeView === 'feed' ? (
-          /* Split Desktop Workspace: Sticky Map (7 cols) + Alert Feed (5 cols) */
+          <div className="space-y-3">
+            {/* Slim Telemetry Sub-Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-semibold text-slate-700">Telemetry</span>
+                <span className="inline-flex items-center gap-1 text-red-700 font-medium">
+                  <span className="h-2 w-2 rounded-full bg-red-500" /> {criticalCount} critical
+                </span>
+                <span className="inline-flex items-center gap-1 text-amber-700 font-medium">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" /> {warningCount} warning
+                </span>
+                <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" /> {resolvedCount} resolved
+                </span>
+              </div>
+              <div className="flex items-center gap-3 text-slate-500">
+                <span>Last sync: {lastUpdated || 'just now'}</span>
+                <button
+                  type="button"
+                  onClick={loadData}
+                  className="inline-flex items-center gap-1 font-medium text-sky-700 hover:text-sky-800"
+                >
+                  <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
+                  Refresh
+                </button>
+              </div>
+            </div>
+
+          {/* Split Desktop Workspace: Sticky Map (7 cols) + Alert Feed (5 cols) */}
           <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
             <div className="lg:col-span-7 lg:sticky lg:top-20 space-y-3">
               <div className="flex items-center justify-between">
@@ -419,6 +456,15 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
                   <MapIcon className="h-4 w-4 text-sky-600" /> Live Incident Map
                 </h2>
                 <div className="flex items-center gap-3 text-xs text-slate-500">
+                  {focusedAlertId !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setFocusedAlertId(null)}
+                      className="rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[11px] font-medium text-sky-700 hover:bg-sky-100"
+                    >
+                      Clear focus
+                    </button>
+                  )}
                   <span>{mappedPins.length} mapped</span>
                   {unmappedItems.length > 0 && (
                     <button
@@ -432,7 +478,7 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
                 </div>
               </div>
 
-              <AquaMap pins={mappedPins} heightClass="h-[420px]" />
+              <AquaMap pins={mappedPins} focusedPin={focusedPin} heightClass="h-[420px]" />
 
               {showUnmapped && unmappedItems.length > 0 && (
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5">
@@ -458,17 +504,27 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
               </div>
 
               {alerts.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
-                  No alerts match the selected zone or severity filter.
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-6 text-center space-y-1.5">
+                  <CheckCircle2 className="mx-auto h-6 w-6 text-emerald-600" />
+                  <p className="text-sm font-semibold text-emerald-900">All Zones Nominal</p>
+                  <p className="text-xs text-emerald-700">
+                    No active water or flood alerts. Last checked: {lastUpdated || 'just now'}
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {alerts.map((alert) => {
                     const progress = Math.min(100, Math.max(0, Number(alert.restoration_progress ?? 0)));
+                    const isFocused = focusedAlertId === alert.id;
                     return (
                       <article
                         key={alert.id}
-                        className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5"
+                        onClick={() => setFocusedAlertId(isFocused ? null : alert.id)}
+                        className={`cursor-pointer rounded-xl border p-4 shadow-xs space-y-2.5 transition ${
+                          isFocused
+                            ? 'border-sky-500 bg-sky-50/40 ring-1 ring-sky-500/30'
+                            : 'border-slate-200 bg-white hover:border-slate-300'
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-2 text-[11px]">
                           <div className="flex items-center gap-1.5">
@@ -512,6 +568,7 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
               )}
             </div>
           </section>
+          </div>
         ) : activeView === 'my-reports' ? (
           /* My Reports View */
           <section className="space-y-4">

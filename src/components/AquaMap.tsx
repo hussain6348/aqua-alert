@@ -17,6 +17,7 @@ export interface MapPin {
 interface AquaMapProps {
   pins?: MapPin[];
   pickedCoords?: { lat: number; lng: number } | null;
+  focusedPin?: { lat: number; lng: number } | null;
   onPick?: (lat: number, lng: number) => void;
   heightClass?: string;
 }
@@ -37,6 +38,7 @@ function severityColor(severity: string): string {
 export default function AquaMap({
   pins = [],
   pickedCoords = null,
+  focusedPin = null,
   onPick,
   heightClass = 'h-[420px]',
 }: AquaMapProps) {
@@ -127,6 +129,13 @@ export default function AquaMap({
       map.fitBounds(L.latLngBounds(bounds), { padding: [32, 32], maxZoom: 14 });
     }
   }, [pins]);
+
+  // Fly to focused pin
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !focusedPin) return;
+    map.flyTo([focusedPin.lat, focusedPin.lng], 14, { duration: 0.6 });
+  }, [focusedPin]);
 
   // Render picker marker
   useEffect(() => {
