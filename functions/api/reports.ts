@@ -3,7 +3,7 @@ import { json } from '../_lib/guard';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Token',
   'Cache-Control': 'no-store, no-cache, max-age=0, must-revalidate',
 };
@@ -30,11 +30,17 @@ async function ensureReportsTable(client: any) {
       lat REAL,
       lng REAL,
       status TEXT NOT NULL DEFAULT 'open',
+      claimed_by TEXT,
+      claimed_contact TEXT,
+      claimed_at TEXT,
       created_at TEXT NOT NULL
     )
   `);
   try { await client.execute('ALTER TABLE community_reports ADD COLUMN lat REAL'); } catch {}
   try { await client.execute('ALTER TABLE community_reports ADD COLUMN lng REAL'); } catch {}
+  try { await client.execute('ALTER TABLE community_reports ADD COLUMN claimed_by TEXT'); } catch {}
+  try { await client.execute('ALTER TABLE community_reports ADD COLUMN claimed_contact TEXT'); } catch {}
+  try { await client.execute('ALTER TABLE community_reports ADD COLUMN claimed_at TEXT'); } catch {}
 }
 
 export async function onRequestOptions() {
@@ -107,5 +113,54 @@ export async function onRequestPost(context: any) {
     return json({ success: true, id: Number(res.lastInsertRowid), created_at: now }, 201, CORS_HEADERS);
   } catch (err: any) {
     return json({ success: false, error: err?.message || 'Failed to submit report' }, 500, CORS_HEADERS);
+  }
+}
+
+export async function onRequestPatch(context: any) {
+  const { request, env } = context;
+  const client = getTursoClient(env);
+  if (!client) {
+    return json({ success: false, error: 'Database not configured' }, 503, CORS_HEADERS);
+  }
+
+  try {
+    await ensureReportsTable(client);
+    const body = await request.json();
+    const id = Number(body.id);
+    if (!Number.isFinite(id) || id <= 0) {
+      return json({ success: false, error: 'Valid report id is required' }, 400, CORS_HEADERS);
+    }
+
+    const action = String(body.action || 'claim').toLowerCase();
+    if (action === 'release') {
+      await client.execute({
+        sql: `UPDATE community_reports SET status = 'open', claimed_by = NULL, claimed_contact = NULL, claimed_at = NULL WHERE id = ?`,
+        args: [id],
+      });
+      return json({ success: true, id, status: 'open', claimed_by: null }, 200, CORS_HEADERS);
+    }
+
+    const claimedBy = String(body.claimed_by || '').trim();
+    if (!claimedBy) {
+      return json({ success: false, error: 'Volunteer name is required' }, 400, CORS_HEADERS);
+    }
+    const claimedContact = body.claimed_contact ? String(body.claimed_contact).trim() : null;
+    const now = new Date().toISOString();
+
+    await client.execute({
+      sql: `UPDATE community_reports SET status = 'claimed', claimed_by = ?, claimed_contact = ?, claimed_at = ? WHERE id = ?`,
+      args: [claimedBy, claimedContact, now, id],
+    });
+
+    return json({
+      success: true,
+      id,
+      status: 'claimed',
+      claimed_by: claimedBy,
+      claimed_contact: claimedContact,
+      claimed_at: now,
+    }, 200, CORS_HEADERS);
+  } catch (err: any) {
+    return json({ success: false, error: err?.message || 'Failed to update report' }, 500, CORS_HEADERS);
   }
 }

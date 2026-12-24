@@ -39,5 +39,8 @@ export const communityReports = sqliteTable('community_reports', {
   lat: real('lat'),
   lng: real('lng'),
   status: text('status').notNull().default('open'),
+  claimedBy: text('claimed_by'),
+  claimedContact: text('claimed_contact'),
+  claimedAt: text('claimed_at'),
   createdAt: text('created_at').notNull(),
 });

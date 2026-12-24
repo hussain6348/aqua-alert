@@ -41,6 +41,9 @@ interface CommunityReport {
   lat?: number | null;
   lng?: number | null;
   status: string;
+  claimed_by?: string | null;
+  claimed_contact?: string | null;
+  claimed_at?: string | null;
   created_at: string;
 }
 
@@ -94,6 +97,12 @@ export default function AquaAlertHome() {
   const [selectedSeverity, setSelectedSeverity] = useState('all');
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<string>('');
+  const [activeView, setActiveView] = useState<'feed' | 'complaints'>('feed');
+  const [showComplaintPins, setShowComplaintPins] = useState(false);
+  const [claimingId, setClaimingId] = useState<number | null>(null);
+  const [volunteerName, setVolunteerName] = useState('');
+  const [volunteerContact, setVolunteerContact] = useState('');
+  const [claimBusy, setClaimBusy] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -149,25 +158,71 @@ export default function AquaAlertHome() {
         lat: a.lat as number,
         lng: a.lng as number,
       })),
-    ...reports
-      .filter((r) => hasValidCoords(r.lat, r.lng))
-      .map((r) => ({
-        id: `report-${r.id}`,
-        kind: 'report' as const,
-        title: r.title,
-        zone: r.zone,
-        severity: r.severity,
-        status: r.status,
-        description: r.description,
-        lat: r.lat as number,
-        lng: r.lng as number,
-      })),
+    ...(showComplaintPins
+      ? reports
+          .filter((r) => hasValidCoords(r.lat, r.lng))
+          .map((r) => ({
+            id: `report-${r.id}`,
+            kind: 'report' as const,
+            title: r.title,
+            zone: r.zone,
+            severity: r.severity,
+            status: r.status,
+            description: r.description,
+            lat: r.lat as number,
+            lng: r.lng as number,
+          }))
+      : []),
   ];
 
   const unmappedItems = [
     ...alerts.filter((a) => !hasValidCoords(a.lat, a.lng)).map((a) => ({ ...a, kind: 'Alert' })),
-    ...reports.filter((r) => !hasValidCoords(r.lat, r.lng)).map((r) => ({ ...r, kind: 'Report' })),
+    ...(showComplaintPins
+      ? reports.filter((r) => !hasValidCoords(r.lat, r.lng)).map((r) => ({ ...r, kind: 'Report' }))
+      : []),
   ];
+
+  async function handleClaimSubmit(e: React.FormEvent, reportId: number) {
+    e.preventDefault();
+    if (!volunteerName.trim()) return;
+    setClaimBusy(true);
+    try {
+      const res = await fetch('/api/reports', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: reportId,
+          action: 'claim',
+          claimed_by: volunteerName.trim(),
+          claimed_contact: volunteerContact.trim() || null,
+        }),
+      });
+      if (res.ok) {
+        setClaimingId(null);
+        setVolunteerName('');
+        setVolunteerContact('');
+        await loadData();
+      }
+    } finally {
+      setClaimBusy(false);
+    }
+  }
+
+  async function handleReleaseClaim(reportId: number) {
+    setClaimBusy(true);
+    try {
+      const res = await fetch('/api/reports', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: reportId, action: 'release' }),
+      });
+      if (res.ok) {
+        await loadData();
+      }
+    } finally {
+      setClaimBusy(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -192,6 +247,16 @@ export default function AquaAlertHome() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setActiveView(activeView === 'feed' ? 'complaints' : 'feed')}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                activeView === 'complaints'
+                  ? 'border-sky-600 bg-sky-50 text-sky-700'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              {activeView === 'complaints' ? 'Live Alerts' : `Complaints (${reports.length})`}
+            </button>
             <button
               onClick={loadData}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
@@ -246,16 +311,29 @@ export default function AquaAlertHome() {
           </select>
         </section>
 
-        {/* Live Interactive Map + Unmapped Drawer */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900 inline-flex items-center gap-2">
-              <MapIcon className="h-4 w-4 text-sky-600" /> Live Incident Map
-            </h2>
-            <span className="text-xs text-slate-500">
-              {mappedPins.length} mapped • {unmappedItems.length} unmapped
-            </span>
-          </div>
+        {activeView === 'feed' ? (
+          <>
+            {/* Live Interactive Map + Unmapped Drawer */}
+            <section className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-semibold text-slate-900 inline-flex items-center gap-2">
+                  <MapIcon className="h-4 w-4 text-sky-600" /> Live Incident Map
+                </h2>
+                <div className="flex items-center gap-3">
+                  <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showComplaintPins}
+                      onChange={(e) => setShowComplaintPins(e.target.checked)}
+                      className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                    />
+                    Show complaint pins
+                  </label>
+                  <span className="text-xs text-slate-500">
+                    {mappedPins.length} mapped • {unmappedItems.length} unmapped
+                  </span>
+                </div>
+              </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div className="lg:col-span-2">
@@ -354,51 +432,122 @@ export default function AquaAlertHome() {
             </div>
           )}
         </section>
-
-        {/* Community Reports */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Recent Community Leak &amp; Issue Reports</h2>
-            <Link to="/report" className="text-xs font-medium text-sky-600 hover:text-sky-700">
-              + Submit Report
-            </Link>
-          </div>
-
-          {reports.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
-              No community reports yet for this zone. Spot a leak or flooded street? Submit a report with a photo.
+          </>
+        ) : (
+          /* Community Complaints & Volunteer Claim View */
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-slate-900">Community Complaints ({reports.length})</h2>
+              <Link to="/report" className="text-xs font-medium text-sky-600 hover:text-sky-700">
+                + Submit Report
+              </Link>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {reports.map((rep) => (
-                <div key={rep.id} className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
-                  {rep.photo_url && (
-                    <img
-                      src={rep.photo_url}
-                      alt={rep.title}
-                      className="h-40 w-full object-cover border-b border-slate-200"
-                      loading="lazy"
-                    />
-                  )}
-                  <div className="p-4 space-y-2 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700">{rep.zone}</span>
-                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${severityBadge(rep.severity)}`}>
-                        {rep.severity}
-                      </span>
+
+            {reports.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+                No community complaints yet for this zone.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {reports.map((rep) => {
+                  const isClaimed = rep.status === 'claimed' && Boolean(rep.claimed_by);
+                  return (
+                    <div key={rep.id} className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+                      {rep.photo_url && (
+                        <img
+                          src={rep.photo_url}
+                          alt={rep.title}
+                          className="h-40 w-full object-cover border-b border-slate-200"
+                          loading="lazy"
+                        />
+                      )}
+                      <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700">{rep.zone}</span>
+                            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${severityBadge(rep.severity)}`}>
+                              {rep.severity}
+                            </span>
+                          </div>
+                          <h3 className="text-sm font-semibold text-slate-900">{rep.title}</h3>
+                          <p className="text-xs text-slate-600 line-clamp-3">{rep.description}</p>
+                          <p className="text-[11px] text-slate-400">
+                            {rep.reporter_name ? `By ${rep.reporter_name} • ` : ''}
+                            {formatTime(rep.created_at)}
+                          </p>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-100">
+                          {isClaimed ? (
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+                                <CheckCircle2 className="h-3 w-3" /> Claimed by {rep.claimed_by}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={claimBusy}
+                                onClick={() => handleReleaseClaim(rep.id)}
+                                className="text-[11px] text-slate-500 hover:text-slate-800 underline"
+                              >
+                                Release
+                              </button>
+                            </div>
+                          ) : claimingId === rep.id ? (
+                            <form onSubmit={(e) => handleClaimSubmit(e, rep.id)} className="space-y-2">
+                              <input
+                                type="text"
+                                required
+                                value={volunteerName}
+                                onChange={(e) => setVolunteerName(e.target.value)}
+                                placeholder="Your name *"
+                                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-sky-500 focus:outline-none"
+                              />
+                              <input
+                                type="text"
+                                value={volunteerContact}
+                                onChange={(e) => setVolunteerContact(e.target.value)}
+                                placeholder="Contact (optional)"
+                                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-sky-500 focus:outline-none"
+                              />
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="submit"
+                                  disabled={claimBusy}
+                                  className="flex-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+                                >
+                                  {claimBusy ? 'Saving...' : 'Confirm Claim'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setClaimingId(null)}
+                                  className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </form>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setClaimingId(rep.id);
+                                setVolunteerName('');
+                                setVolunteerContact('');
+                              }}
+                              className="w-full rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 transition"
+                            >
+                              Claim to Solve
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <h3 className="text-sm font-semibold text-slate-900">{rep.title}</h3>
-                    <p className="text-xs text-slate-600 line-clamp-3">{rep.description}</p>
-                    <p className="text-[11px] text-slate-400 pt-1">
-                      {rep.reporter_name ? `By ${rep.reporter_name} • ` : ''}
-                      {formatTime(rep.created_at)}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
 
         {/* Compact Dispatch Footer */}
         <footer className="rounded-xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
