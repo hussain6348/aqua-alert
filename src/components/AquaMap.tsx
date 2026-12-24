@@ -19,6 +19,9 @@ interface AquaMapProps {
   pickedCoords?: { lat: number; lng: number } | null;
   focusedPin?: { lat: number; lng: number } | null;
   centerCoords?: [number, number] | null;
+  pinMode?: boolean;
+  markedCoords?: [number, number] | null;
+  onMarkCoords?: (coords: [number, number]) => void;
   onPick?: (lat: number, lng: number) => void;
   heightClass?: string;
 }
@@ -41,6 +44,9 @@ export default function AquaMap({
   pickedCoords = null,
   focusedPin = null,
   centerCoords = null,
+  pinMode = false,
+  markedCoords = null,
+  onMarkCoords,
   onPick,
   heightClass = 'h-[420px]',
 }: AquaMapProps) {
@@ -48,6 +54,17 @@ export default function AquaMap({
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const pickerMarkerRef = useRef<L.CircleMarker | null>(null);
+  const markedMarkerRef = useRef<L.Marker | null>(null);
+  const pinModeRef = useRef(pinMode);
+  const onMarkCoordsRef = useRef(onMarkCoords);
+
+  useEffect(() => {
+    pinModeRef.current = pinMode;
+  }, [pinMode]);
+
+  useEffect(() => {
+    onMarkCoordsRef.current = onMarkCoords;
+  }, [onMarkCoords]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -67,11 +84,15 @@ export default function AquaMap({
     mapRef.current = map;
     layerGroupRef.current = group;
 
-    if (onPick) {
-      map.on('click', (e: L.LeafletMouseEvent) => {
-        onPick(Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6)));
-      });
-    }
+    map.on('click', (e: L.LeafletMouseEvent) => {
+      const lat = Number(e.latlng.lat.toFixed(6));
+      const lng = Number(e.latlng.lng.toFixed(6));
+      if (pinModeRef.current && onMarkCoordsRef.current) {
+        onMarkCoordsRef.current([lat, lng]);
+      } else if (onPick) {
+        onPick(lat, lng);
+      }
+    });
 
     const observer = new ResizeObserver(() => {
       map.invalidateSize();
@@ -84,6 +105,7 @@ export default function AquaMap({
       mapRef.current = null;
       layerGroupRef.current = null;
       pickerMarkerRef.current = null;
+      markedMarkerRef.current = null;
     };
   }, []);
 
@@ -147,6 +169,32 @@ export default function AquaMap({
     map.flyTo([focusedPin.lat, focusedPin.lng], 14, { duration: 0.6 });
   }, [focusedPin]);
 
+  // Render draggable markedCoords pin
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (markedMarkerRef.current) {
+      markedMarkerRef.current.remove();
+      markedMarkerRef.current = null;
+    }
+
+    if (markedCoords) {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#0284c7;border:3px solid #ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.4);"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+      });
+      const marker = L.marker(markedCoords, { draggable: true, icon }).addTo(map);
+      marker.on('dragend', () => {
+        const pos = marker.getLatLng();
+        onMarkCoordsRef.current?.([Number(pos.lat.toFixed(6)), Number(pos.lng.toFixed(6))]);
+      });
+      markedMarkerRef.current = marker;
+    }
+  }, [markedCoords]);
+
   // Render picker marker
   useEffect(() => {
     const map = mapRef.current;
@@ -170,9 +218,18 @@ export default function AquaMap({
   }, [pickedCoords]);
 
   return (
-    <div
-      ref={containerRef}
-      className={`w-full ${heightClass} rounded-xl overflow-hidden border border-slate-200 bg-white z-0`}
-    />
+    <div className="relative">
+      {pinMode && (
+        <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-[500] rounded-full bg-slate-900/90 px-3.5 py-1 text-[11px] font-medium text-white shadow-sm whitespace-nowrap">
+          Click map to drop pin · Drag marker to fine-tune
+        </div>
+      )}
+      <div
+        ref={containerRef}
+        className={`w-full ${heightClass} rounded-xl overflow-hidden border border-slate-200 bg-white z-0 ${
+          pinMode ? 'cursor-crosshair' : ''
+        }`}
+      />
+    </div>
   );
 }

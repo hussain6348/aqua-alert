@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Camera, CheckCircle2, Crosshair, Droplets, Loader2, MapPin, UploadCloud } from 'lucide-react';
 import AquaMap from '../components/AquaMap';
 import { saveGuestReportId, UserSession } from '../lib/userSession';
@@ -19,7 +19,21 @@ interface ReportIssueProps {
 
 export default function ReportIssue({ session }: ReportIssueProps) {
   const navigate = useNavigate();
-  const initialZone = session.preferred_zone && session.preferred_zone !== 'All' ? session.preferred_zone : ZONES[0];
+  const [searchParams] = useSearchParams();
+  const paramZone = searchParams.get('zone');
+  const paramLat = Number(searchParams.get('lat'));
+  const paramLng = Number(searchParams.get('lng'));
+  const initialCoords =
+    searchParams.get('lat') && searchParams.get('lng') && Number.isFinite(paramLat) && Number.isFinite(paramLng)
+      ? { lat: paramLat, lng: paramLng }
+      : null;
+
+  const initialZone =
+    paramZone && paramZone !== 'All'
+      ? paramZone
+      : session.preferred_zone && session.preferred_zone !== 'All'
+      ? session.preferred_zone
+      : ZONES[0];
   const [title, setTitle] = useState('');
   const [zone, setZone] = useState(initialZone);
   const [category, setCategory] = useState('leak');
@@ -28,7 +42,7 @@ export default function ReportIssue({ session }: ReportIssueProps) {
   const [reporterName, setReporterName] = useState(session.role !== 'guest' ? session.name : '');
   const [reporterContact, setReporterContact] = useState(session.role !== 'guest' && session.email ? session.email : '');
   const [photoUrl, setPhotoUrl] = useState('');
-  const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(initialCoords);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');

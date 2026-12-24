@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Droplets,
   AlertTriangle,
   Clock,
+  Crosshair,
   MapPin,
   RefreshCw,
   PlusCircle,
@@ -100,6 +101,7 @@ interface AquaAlertHomeProps {
 }
 
 export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }: AquaAlertHomeProps) {
+  const navigate = useNavigate();
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [reports, setReports] = useState<CommunityReport[]>([]);
   const [myReports, setMyReports] = useState<CommunityReport[]>([]);
@@ -111,6 +113,9 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
   const [showComplaintPins, setShowComplaintPins] = useState(false);
   const [showUnmapped, setShowUnmapped] = useState(false);
   const [focusedAlertId, setFocusedAlertId] = useState<number | null>(null);
+  const [pinMode, setPinMode] = useState(false);
+  const [markedCoords, setMarkedCoords] = useState<[number, number] | null>(null);
+  const [gpsError, setGpsError] = useState('');
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [volunteerName, setVolunteerName] = useState('');
   const [volunteerContact, setVolunteerContact] = useState('');
@@ -457,11 +462,46 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
           {/* Split Desktop Workspace: Sticky Map (7 cols) + Alert Feed (5 cols) */}
           <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
             <div className="lg:col-span-7 lg:sticky lg:top-20 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-slate-900 inline-flex items-center gap-1.5">
                   <MapIcon className="h-4 w-4 text-sky-600" /> Live Incident Map
                 </h2>
-                <div className="flex items-center gap-3 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <button
+                    type="button"
+                    onClick={() => setPinMode((v) => !v)}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                      pinMode
+                        ? 'border-sky-600 bg-sky-600 text-white'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <MapPin className="h-3 w-3" />
+                    {pinMode ? 'Done Marking' : 'Mark Spot'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGpsError('');
+                      if (!navigator.geolocation) {
+                        setGpsError('Geolocation is not supported by your browser.');
+                        return;
+                      }
+                      navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                          setMarkedCoords([
+                            Number(pos.coords.latitude.toFixed(6)),
+                            Number(pos.coords.longitude.toFixed(6)),
+                          ]);
+                          setPinMode(true);
+                        },
+                        () => setGpsError('Unable to retrieve GPS location.')
+                      );
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 transition"
+                  >
+                    <Crosshair className="h-3 w-3 text-sky-600" /> Use GPS
+                  </button>
                   {focusedAlertId !== null && (
                     <button
                       type="button"
@@ -484,10 +524,48 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
                 </div>
               </div>
 
+              {gpsError && (
+                <p className="text-[11px] text-red-600">{gpsError}</p>
+              )}
+
+              {markedCoords && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs">
+                  <span className="font-mono text-[11px] text-sky-900">
+                    Spot: {markedCoords[0]}, {markedCoords[1]}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setMarkedCoords(null)}
+                      className="text-[11px] text-slate-600 hover:text-slate-900 underline"
+                    >
+                      Clear Pin
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const q = new URLSearchParams({
+                          lat: String(markedCoords[0]),
+                          lng: String(markedCoords[1]),
+                        });
+                        if (selectedZone && selectedZone !== 'All') q.set('zone', selectedZone);
+                        navigate(`/report?${q.toString()}`);
+                      }}
+                      className="rounded-lg bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-sky-700 transition"
+                    >
+                      Report This Spot
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <AquaMap
                 pins={mappedPins}
                 focusedPin={focusedPin}
-                centerCoords={selectedAreaCoords}
+                centerCoords={markedCoords ?? selectedAreaCoords}
+                pinMode={pinMode}
+                markedCoords={markedCoords}
+                onMarkCoords={(coords) => setMarkedCoords(coords)}
                 heightClass="h-[420px]"
               />
 
