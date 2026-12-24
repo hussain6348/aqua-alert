@@ -19,6 +19,7 @@ interface AquaMapProps {
   pickedCoords?: { lat: number; lng: number } | null;
   focusedPin?: { lat: number; lng: number } | null;
   centerCoords?: [number, number] | null;
+  centerZoom?: number;
   pinMode?: boolean;
   markedCoords?: [number, number] | null;
   onMarkCoords?: (coords: [number, number]) => void;
@@ -44,6 +45,7 @@ export default function AquaMap({
   pickedCoords = null,
   focusedPin = null,
   centerCoords = null,
+  centerZoom = 13,
   pinMode = false,
   markedCoords = null,
   onMarkCoords,
@@ -159,8 +161,8 @@ export default function AquaMap({
     const map = mapRef.current;
     if (!map || !centerCoords || focusedPin) return;
     map.invalidateSize();
-    map.flyTo(centerCoords, 13, { duration: 0.7 });
-  }, [centerCoords, focusedPin]);
+    map.flyTo(centerCoords, centerZoom, { duration: 0.7 });
+  }, [centerCoords, centerZoom, focusedPin]);
 
   // Fly to focused pin
   useEffect(() => {
