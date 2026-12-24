@@ -18,6 +18,7 @@ interface AquaMapProps {
   pins?: MapPin[];
   pickedCoords?: { lat: number; lng: number } | null;
   focusedPin?: { lat: number; lng: number } | null;
+  centerCoords?: [number, number] | null;
   onPick?: (lat: number, lng: number) => void;
   heightClass?: string;
 }
@@ -39,6 +40,7 @@ export default function AquaMap({
   pins = [],
   pickedCoords = null,
   focusedPin = null,
+  centerCoords = null,
   onPick,
   heightClass = 'h-[420px]',
 }: AquaMapProps) {
@@ -129,6 +131,14 @@ export default function AquaMap({
       map.fitBounds(L.latLngBounds(bounds), { padding: [32, 32], maxZoom: 14 });
     }
   }, [pins]);
+
+  // Fly to selected area centerCoords when no specific alert pin is focused
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !centerCoords || focusedPin) return;
+    map.invalidateSize();
+    map.flyTo(centerCoords, 13, { duration: 0.7 });
+  }, [centerCoords, focusedPin]);
 
   // Fly to focused pin
   useEffect(() => {

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import AquaMap, { MapPin as AquaMapPin } from '../components/AquaMap';
 import { getGuestReportIds, UserSession } from '../lib/userSession';
-import { ALL_AREAS_FLAT } from '../config/locations';
+import { ALL_AREAS_FLAT, resolveLocationCoords } from '../config/locations';
 
 interface AlertItem {
   id: number;
@@ -179,6 +179,11 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
   const focusedPin =
     focusedAlert && typeof focusedAlert.lat === 'number' && typeof focusedAlert.lng === 'number'
       ? { lat: focusedAlert.lat, lng: focusedAlert.lng }
+      : null;
+
+  const selectedAreaCoords =
+    selectedZone && selectedZone !== 'All'
+      ? resolveLocationCoords({ area: selectedZone })
       : null;
 
   const hasValidCoords = (lat?: number | null, lng?: number | null) =>
@@ -479,7 +484,12 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
                 </div>
               </div>
 
-              <AquaMap pins={mappedPins} focusedPin={focusedPin} heightClass="h-[420px]" />
+              <AquaMap
+                pins={mappedPins}
+                focusedPin={focusedPin}
+                centerCoords={selectedAreaCoords}
+                heightClass="h-[420px]"
+              />
 
               {showUnmapped && unmappedItems.length > 0 && (
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5">
