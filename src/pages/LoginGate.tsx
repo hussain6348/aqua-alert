@@ -58,39 +58,93 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
           0% { transform: translateX(0); }
           100% { transform: translateX(-50%); }
         }
+        @keyframes aquaOrbFloatA {
+          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+          50% { transform: translate3d(60px, -40px, 0) scale(1.06); }
+        }
+        @keyframes aquaOrbFloatB {
+          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+          50% { transform: translate3d(-70px, 45px, 0) scale(1.08); }
+        }
+        @keyframes aquaShimmerSweep {
+          0% { background-position: 0% 50%; }
+          100% { background-position: 220% 50%; }
+        }
+        .aqua-hero-shimmer {
+          color: var(--aqua-ink);
+        }
+        @supports (-webkit-background-clip: text) or (background-clip: text) {
+          .aqua-hero-shimmer {
+            background-image: linear-gradient(110deg, #0f172a 0%, #0284c7 28%, #22d3ee 50%, #0369a1 72%, #0f172a 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+          }
+        }
         @media (prefers-reduced-motion: no-preference) {
           .aqua-contour-layer {
-            animation: aquaContourDrift 28s linear infinite;
+            animation: aquaContourDrift 26s linear infinite;
+          }
+          .aqua-orb-a {
+            animation: aquaOrbFloatA 20s ease-in-out infinite;
+          }
+          .aqua-orb-b {
+            animation: aquaOrbFloatB 24s ease-in-out infinite;
+          }
+          .aqua-hero-shimmer {
+            animation: aquaShimmerSweep 8s linear infinite;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .aqua-hero-shimmer {
+            background: none;
+            background-clip: border-box;
+            -webkit-background-clip: border-box;
+            -webkit-text-fill-color: currentColor;
+            color: var(--aqua-ink);
           }
         }
       `}</style>
 
-      {/* Subtle Bathymetric Contour Backdrop */}
+      {/* Giant Drifting Radial Caustic/Orb Washes */}
       <div
         aria-hidden="true"
-        className="aqua-contour-layer pointer-events-none absolute inset-x-0 bottom-0 z-0 h-52 w-[200%]"
+        className="aqua-orb-a pointer-events-none absolute -top-48 -left-40 z-0 h-[900px] w-[900px] rounded-full opacity-50 blur-3xl"
+        style={{ background: 'radial-gradient(circle, rgba(14,165,233,0.22) 0%, rgba(34,211,238,0.10) 45%, transparent 72%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="aqua-orb-b pointer-events-none absolute -bottom-56 -right-40 z-0 h-[820px] w-[820px] rounded-full opacity-45 blur-3xl"
+        style={{ background: 'radial-gradient(circle, rgba(2,132,199,0.20) 0%, rgba(15,23,42,0.08) 50%, transparent 75%)' }}
+      />
+
+      {/* Full-Bleed Oversized Bathymetric Contour Ribbons */}
+      <div
+        aria-hidden="true"
+        className="aqua-contour-layer pointer-events-none absolute inset-x-0 bottom-0 z-0 h-72 w-[280%]"
       >
         <svg
-          viewBox="0 0 2880 220"
+          viewBox="0 0 2880 260"
           preserveAspectRatio="none"
           className="h-full w-full"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
-            d="M0,130 C240,75 480,175 720,130 C960,75 1200,175 1440,130 C1680,75 1920,175 2160,130 C2400,75 2640,175 2880,130"
+            d="M0,120 C240,55 480,185 720,120 C960,55 1200,185 1440,120 C1680,55 1920,185 2160,120 C2400,55 2640,185 2880,120"
             fill="none"
-            stroke="rgba(2, 132, 199, 0.14)"
-            strokeWidth="2"
+            stroke="rgba(2, 132, 199, 0.22)"
+            strokeWidth="3"
           />
           <path
-            d="M0,165 C240,120 480,205 720,165 C960,120 1200,205 1440,165 C1680,120 1920,205 2160,165 C2400,120 2640,205 2880,165"
+            d="M0,165 C240,105 480,220 720,165 C960,105 1200,220 1440,165 C1680,105 1920,220 2160,165 C2400,105 2640,220 2880,165"
             fill="none"
-            stroke="rgba(15, 23, 42, 0.07)"
-            strokeWidth="1.5"
+            stroke="rgba(15, 23, 42, 0.10)"
+            strokeWidth="2.5"
           />
           <path
-            d="M0,192 C240,160 480,215 720,192 C960,160 1200,215 1440,192 C1680,160 1920,215 2160,192 C2400,160 2640,215 2880,192 L2880,220 L0,220 Z"
-            fill="rgba(2, 132, 199, 0.06)"
+            d="M0,205 C240,165 480,240 720,205 C960,165 1200,240 1440,205 C1680,165 1920,240 2160,205 C2400,165 2640,240 2880,205 L2880,260 L0,260 Z"
+            fill="rgba(2, 132, 199, 0.08)"
           />
         </svg>
       </div>
@@ -132,7 +186,7 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
               Municipal Water &amp; Flood Telemetry
             </p>
 
-            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
+            <h1 className="aqua-hero-shimmer text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
               Track water alerts. Pin leaks. Report fast.
             </h1>
 
