@@ -275,6 +275,11 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
       setClaimingId(null);
       setVolunteerName('');
       setVolunteerContact('');
+      setSelectedReport((prev) =>
+        prev && prev.id === reportId
+          ? { ...prev, status: 'claimed', claimed_by: data.claimed_by, claimed_contact: data.claimed_contact, claimed_at: data.claimed_at }
+          : prev
+      );
       await loadData();
     } catch (err: any) {
       setClaimError(err?.message || 'Failed to claim complaint');
@@ -296,6 +301,11 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to release claim');
       }
+      setSelectedReport((prev) =>
+        prev && prev.id === reportId
+          ? { ...prev, status: 'open', claimed_by: null, claimed_contact: null, claimed_at: null }
+          : prev
+      );
       await loadData();
     } catch (err: any) {
       setClaimError(err?.message || 'Failed to release claim');
@@ -993,6 +1003,76 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
                         View on Map
                       </button>
                     </div>
+                  )}
+                </div>
+
+                {/* Volunteer Claim / Release inside Inspector Drawer */}
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5">
+                  {claimError && (
+                    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                      {claimError}
+                    </div>
+                  )}
+                  {selectedReport.status === 'claimed' && selectedReport.claimed_by ? (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Claimed by {selectedReport.claimed_by}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={claimBusy}
+                        onClick={() => handleReleaseClaim(selectedReport.id)}
+                        className="text-xs text-slate-500 hover:text-slate-800 underline"
+                      >
+                        Release
+                      </button>
+                    </div>
+                  ) : claimingId === selectedReport.id ? (
+                    <form onSubmit={(e) => handleClaimSubmit(e, selectedReport.id)} className="space-y-2">
+                      <input
+                        type="text"
+                        required
+                        value={volunteerName}
+                        onChange={(e) => setVolunteerName(e.target.value)}
+                        placeholder="Your name *"
+                        className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-sky-500 focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={volunteerContact}
+                        onChange={(e) => setVolunteerContact(e.target.value)}
+                        placeholder="Contact (optional)"
+                        className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-sky-500 focus:outline-none"
+                      />
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="submit"
+                          disabled={claimBusy}
+                          className="flex-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+                        >
+                          {claimBusy ? 'Saving...' : 'Confirm Claim'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setClaimingId(null)}
+                          className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setClaimingId(selectedReport.id);
+                        setVolunteerName('');
+                        setVolunteerContact('');
+                      }}
+                      className="w-full rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-100 transition"
+                    >
+                      Claim to Solve
+                    </button>
                   )}
                 </div>
               </div>
