@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Camera,
@@ -7,7 +6,6 @@ import {
   Lock,
   MapPin,
   Radio,
-  ShieldCheck,
   UserCheck,
 } from 'lucide-react';
 import { loginAsGuest, UserSession } from '../lib/userSession';
@@ -122,7 +120,7 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
           <div className="space-y-1.5 pt-1">
             <h2 className="text-xl font-bold text-slate-900">Portal Access</h2>
             <p className="text-xs text-slate-500">
-              Enter as a citizen guest or sign in as an operations administrator.
+              Enter the citizen portal to view live water alerts and report issues.
             </p>
           </div>
 
@@ -146,29 +144,13 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
               <ArrowRight className="h-4 w-4" />
             </button>
 
-            {/* Side-by-Side Role Comparison */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
-                <p className="text-xs font-semibold text-slate-900">Guest</p>
-                <p className="text-[11px] text-slate-600 leading-snug">
-                  View alerts &amp; map, submit R2 reports, claim complaints.
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
-                <p className="text-xs font-semibold text-slate-900">Admin</p>
-                <p className="text-[11px] text-slate-600 leading-snug">
-                  Publish, update, and manage official dispatch alerts.
-                </p>
-              </div>
+            {/* Citizen Access Summary */}
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+              <p className="text-xs font-semibold text-slate-900">Citizen Access</p>
+              <p className="text-[11px] text-slate-600 leading-snug">
+                View live alerts &amp; map, submit R2 photo reports, claim open complaints, and track your submissions.
+              </p>
             </div>
-
-            <Link
-              to="/login"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
-            >
-              <ShieldCheck className="h-4 w-4 text-sky-600" />
-              Admin Login
-            </Link>
           </div>
 
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
