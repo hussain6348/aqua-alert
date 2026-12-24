@@ -1,36 +1,10 @@
 import React, { useState } from 'react';
-import {
-  ArrowRight,
-  Camera,
-  Droplets,
-  Lock,
-  MapPin,
-  Radio,
-  UserCheck,
-} from 'lucide-react';
+import { ArrowRight, Camera, Droplets, MapPin, Radio } from 'lucide-react';
 import { loginAsGuest, UserSession } from '../lib/userSession';
 
 interface LoginGateProps {
   onAuthenticated: (session: UserSession) => void;
 }
-
-const HIGHLIGHTS = [
-  {
-    title: 'R2 Photo Evidence',
-    subtitle: 'Direct field image uploads',
-    icon: Camera,
-  },
-  {
-    title: 'Exact Pin Coordinates',
-    subtitle: 'Interactive Leaflet mapping',
-    icon: MapPin,
-  },
-  {
-    title: 'Live Leak & Flood Feed',
-    subtitle: 'Real-time Turso telemetry',
-    icon: Radio,
-  },
-];
 
 export default function LoginGate({ onAuthenticated }: LoginGateProps) {
   const [loading, setLoading] = useState(false);
@@ -50,118 +24,89 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left/Hero Command Panel */}
-        <section className="relative overflow-hidden lg:col-span-7 rounded-2xl border border-sky-900/20 bg-gradient-to-br from-slate-900 via-sky-900 to-sky-700 p-8 text-white flex flex-col justify-between shadow-sm">
-          {/* Subtle SVG Hydro-Contour / Grid Overlay */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-15"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <pattern id="aqua-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="currentColor" strokeWidth="0.75" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#aqua-grid)" />
-          </svg>
+    <div className="relative min-h-screen overflow-hidden bg-slate-50 text-slate-900 flex flex-col justify-between">
+      {/* Subtle SVG Water-Contour Horizon */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 220"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full text-sky-100/80"
+      >
+        <path
+          fill="currentColor"
+          d="M0,128L60,138.7C120,149,240,171,360,165.3C480,160,600,128,720,117.3C840,107,960,117,1080,133.3C1200,149,1320,171,1380,181.3L1440,192L1440,220L1380,220C1320,220,1200,220,1080,220C960,220,840,220,720,220C600,220,480,220,360,220C240,220,120,220,60,220L0,220Z"
+        />
+      </svg>
 
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 border border-white/25 backdrop-blur-xs">
-                <Droplets className="h-5 w-5 text-sky-200" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold tracking-tight">Aqua Alert</h1>
-                <span className="inline-block rounded-full bg-white/10 border border-white/20 px-2.5 py-0.5 text-[11px] font-medium text-sky-100">
-                  Municipal Water &amp; Flood Portal
-                </span>
-              </div>
-            </div>
+      {/* Slim Unboxed Top Bar */}
+      <header className="relative z-10 mx-auto w-full max-w-5xl px-6 py-6 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <Droplets className="h-5 w-5 text-sky-600" />
+          <span className="text-sm font-bold tracking-tight text-slate-900">Aqua Alert</span>
+          <span className="hidden sm:inline text-xs text-slate-400">·</span>
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-500">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Edge Sync Online
+          </span>
+        </div>
+        <span className="text-xs font-medium text-slate-500">Official Civic Water Portal</span>
+      </header>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 text-[11px] font-medium text-emerald-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Telemetry Online · Edge Sync
-            </span>
-          </div>
+      {/* Left-Aligned Editorial Hero */}
+      <main className="relative z-10 mx-auto w-full max-w-5xl px-6 py-12 sm:py-20">
+        <div className="max-w-2xl space-y-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-700">
+            Municipal Water &amp; Flood Telemetry
+          </p>
 
-          <div className="relative z-10 my-8 space-y-3">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
-              Real-Time Water, Flood &amp; Supply Command
-            </h2>
-            <p className="text-sm text-sky-100/90 max-w-lg leading-relaxed">
-              Monitor active distribution alerts, inspect mapped incidents, and submit geo-tagged community reports.
-            </p>
-          </div>
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.1]">
+            Track water alerts. Pin leaks. Report fast.
+          </h1>
 
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {HIGHLIGHTS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="rounded-xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-xs space-y-1.5"
-                >
-                  <Icon className="h-4 w-4 text-sky-200" />
-                  <p className="text-xs font-semibold text-white">{item.title}</p>
-                  <p className="text-[11px] text-sky-100/80">{item.subtitle}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Right/Auth Panel */}
-        <section className="lg:col-span-5 relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-sm flex flex-col justify-between space-y-6">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 to-sky-700" />
-
-          <div className="space-y-1.5 pt-1">
-            <h2 className="text-xl font-bold text-slate-900">Portal Access</h2>
-            <p className="text-xs text-slate-500">
-              Enter the citizen portal to view live water alerts and report issues.
-            </p>
-          </div>
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+            Real-time distribution alerts, mapped community reports, and restoration timelines for your neighborhood.
+          </p>
 
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-              {error}
-            </div>
+            <p className="text-xs font-medium text-red-600">{error}</p>
           )}
 
-          <div className="space-y-4">
+          <div className="pt-2">
             <button
               type="button"
               disabled={loading}
               onClick={handleGuest}
-              className="w-full inline-flex items-center justify-between rounded-xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50 transition shadow-xs"
+              className="inline-flex items-center gap-2.5 rounded-xl bg-sky-600 px-6 py-3.5 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50 transition shadow-sm"
             >
-              <span className="inline-flex items-center gap-2">
-                <UserCheck className="h-4 w-4" />
-                {loading ? 'Entering Portal...' : 'Continue as Guest'}
-              </span>
+              <span>{loading ? 'Entering Portal...' : 'Continue as Guest'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
-
-            {/* Citizen Access Summary */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
-              <p className="text-xs font-semibold text-slate-900">Citizen Access</p>
-              <p className="text-[11px] text-slate-600 leading-snug">
-                View live alerts &amp; map, submit R2 photo reports, claim open complaints, and track your submissions.
-              </p>
-            </div>
           </div>
+        </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <Lock className="h-3.5 w-3.5 text-slate-400" />
-              Official Civic Water Portal
+        {/* Hairline Rule + 3-Item Horizontal Spec Strip */}
+        <div className="mt-14 pt-6 border-t border-slate-200/80 space-y-3">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-xs font-medium text-slate-700">
+            <span className="inline-flex items-center gap-2">
+              <Camera className="h-3.5 w-3.5 text-sky-600" />
+              R2 Photo Evidence
             </span>
-            <span>Turso + R2</span>
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="h-3.5 w-3.5 text-sky-600" />
+              Exact Coordinates
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Radio className="h-3.5 w-3.5 text-sky-600" />
+              Live Zone Feed
+            </span>
           </div>
-        </section>
-      </div>
+          <p className="text-xs text-slate-500">
+            Citizen session: view live feed, file reports, track submissions.
+          </p>
+        </div>
+      </main>
+
+      <div className="relative z-10 h-6" />
     </div>
   );
 }
