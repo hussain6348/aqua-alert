@@ -38,7 +38,7 @@ export default function AquaMap({
   pins = [],
   pickedCoords = null,
   onPick,
-  heightClass = 'h-80',
+  heightClass = 'h-[420px]',
 }: AquaMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -69,7 +69,13 @@ export default function AquaMap({
       });
     }
 
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    observer.observe(containerRef.current);
+
     return () => {
+      observer.disconnect();
       map.remove();
       mapRef.current = null;
       layerGroupRef.current = null;

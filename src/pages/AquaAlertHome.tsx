@@ -108,6 +108,7 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
   const [lastUpdated, setLastUpdated] = useState<string>('');
   const [activeView, setActiveView] = useState<'feed' | 'complaints' | 'my-reports'>('feed');
   const [showComplaintPins, setShowComplaintPins] = useState(false);
+  const [showUnmapped, setShowUnmapped] = useState(false);
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [volunteerName, setVolunteerName] = useState('');
   const [volunteerContact, setVolunteerContact] = useState('');
@@ -265,61 +266,62 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Compact Civic Top Bar */}
+      {/* Civic Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-600 text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-600 text-white">
               <Droplets className="h-5 w-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-base font-bold tracking-tight text-slate-900">Aqua Alert</h1>
-                <span className="hidden sm:inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                  {activeCount} active · {criticalCount} critical · {reports.length} reports
-                </span>
+                <button
+                  type="button"
+                  onClick={onOpenAreaSelector}
+                  className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-medium text-sky-700 hover:bg-sky-100 transition"
+                >
+                  <MapPin className="h-3 w-3" />
+                  {selectedZone === 'All' ? 'All Areas' : selectedZone}
+                </button>
               </div>
-              <p className="text-[11px] text-slate-500">
-                Municipal Water, Flood &amp; Supply Status {lastUpdated ? `· Synced ${lastUpdated}` : ''}
+              <p className="text-[11px] text-slate-500 truncate">
+                Municipal Water &amp; Flood Status {lastUpdated ? `· Synced ${lastUpdated}` : ''}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => setActiveView(activeView === 'complaints' ? 'feed' : 'complaints')}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
-                activeView === 'complaints'
-                  ? 'border-sky-600 bg-sky-50 text-sky-700'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              {activeView === 'complaints' ? 'Live Alerts' : `Complaints (${reports.length})`}
-            </button>
-            <button
-              onClick={() => setActiveView(activeView === 'my-reports' ? 'feed' : 'my-reports')}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
-                activeView === 'my-reports'
-                  ? 'border-sky-600 bg-sky-50 text-sky-700'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              My Reports ({myReports.length})
-            </button>
-            <button
-              onClick={onOpenAreaSelector}
-              className="hidden md:inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
-            >
-              <MapPin className="h-3.5 w-3.5 text-sky-600" />
-              Change Area
-            </button>
-            <button
-              onClick={loadData}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
-              title="Refresh live feed"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            </button>
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+              <button
+                type="button"
+                onClick={() => setActiveView('feed')}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  activeView === 'feed' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Live Feed
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('complaints')}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  activeView === 'complaints' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Complaints ({reports.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('my-reports')}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  activeView === 'my-reports' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                My Reports ({myReports.length})
+              </button>
+            </div>
+
             <Link
               to="/report"
               className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 transition"
@@ -328,173 +330,188 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
               Report Issue
             </Link>
             <button
+              onClick={loadData}
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:bg-slate-100 transition"
+              title="Refresh live feed"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+            <button
               onClick={onSignOut}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 transition"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 transition"
               title="Sign Out"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 space-y-6">
+      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 space-y-5">
+        {/* 3-Tile KPI Strip */}
+        <section className="grid grid-cols-3 gap-3">
+          <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-3">
+            <p className="text-[11px] font-medium text-slate-500">Active Alerts</p>
+            <p className="mt-0.5 text-xl font-bold text-sky-700">{activeCount}</p>
+          </div>
+          <div className="rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-3">
+            <p className="text-[11px] font-medium text-red-700">Critical Incidents</p>
+            <p className="mt-0.5 text-xl font-bold text-red-800">{criticalCount}</p>
+          </div>
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-3">
+            <p className="text-[11px] font-medium text-amber-800">Open Complaints</p>
+            <p className="mt-0.5 text-xl font-bold text-amber-900">
+              {reports.filter((r) => r.status !== 'resolved').length}
+            </p>
+          </div>
+        </section>
+
         {/* Zone & Severity Filters */}
         <section className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 mr-1">
-              <MapPin className="h-3.5 w-3.5 text-sky-600" /> Zone:
-            </span>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             {ZONES.map((zone) => (
               <button
                 key={zone}
                 onClick={() => setSelectedZone(zone)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${
                   selectedZone === zone
                     ? 'bg-sky-600 text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                {zone}
+                {zone === 'All' ? 'All Areas' : zone}
               </button>
             ))}
           </div>
 
-          <select
-            value={selectedSeverity}
-            onChange={(e) => setSelectedSeverity(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-sky-500 focus:outline-none"
-          >
-            {SEVERITIES.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-3 shrink-0">
+            {activeView === 'feed' && (
+              <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showComplaintPins}
+                  onChange={(e) => setShowComplaintPins(e.target.checked)}
+                  className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                />
+                Complaint pins
+              </label>
+            )}
+            <select
+              value={selectedSeverity}
+              onChange={(e) => setSelectedSeverity(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-sky-500 focus:outline-none"
+            >
+              {SEVERITIES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </section>
 
         {activeView === 'feed' ? (
-          <>
-            {/* Live Interactive Map + Unmapped Drawer */}
-            <section className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-slate-900 inline-flex items-center gap-2">
+          /* Split Desktop Workspace: Sticky Map (7 cols) + Alert Feed (5 cols) */
+          <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-7 lg:sticky lg:top-20 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-slate-900 inline-flex items-center gap-1.5">
                   <MapIcon className="h-4 w-4 text-sky-600" /> Live Incident Map
                 </h2>
-                <div className="flex items-center gap-3">
-                  <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={showComplaintPins}
-                      onChange={(e) => setShowComplaintPins(e.target.checked)}
-                      className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
-                    />
-                    Show complaint pins
-                  </label>
-                  <span className="text-xs text-slate-500">
-                    {mappedPins.length} mapped • {unmappedItems.length} unmapped
-                  </span>
+                <div className="flex items-center gap-3 text-xs text-slate-500">
+                  <span>{mappedPins.length} mapped</span>
+                  {unmappedItems.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowUnmapped((v) => !v)}
+                      className="font-medium text-sky-700 hover:text-sky-800 underline"
+                    >
+                      {showUnmapped ? 'Hide' : 'Show'} unmapped ({unmappedItems.length})
+                    </button>
+                  )}
                 </div>
               </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <AquaMap pins={mappedPins} heightClass="h-80" />
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
-                Unmapped Records ({unmappedItems.length})
-              </h3>
-              {unmappedItems.length === 0 ? (
-                <p className="text-xs text-slate-500">All active records have map coordinates.</p>
-              ) : (
-                <ul className="space-y-2 overflow-y-auto max-h-64 pr-1">
-                  {unmappedItems.map((item) => (
-                    <li key={`${item.kind}-${item.id}`} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-                      <div className="flex items-center justify-between text-[10px] text-slate-500">
-                        <span>{item.kind} • {item.zone}</span>
-                        <span className="uppercase font-semibold">{item.severity}</span>
-                      </div>
-                      <p className="mt-1 text-xs font-medium text-slate-800">{item.title}</p>
-                    </li>
-                  ))}
-                </ul>
+              <AquaMap pins={mappedPins} heightClass="h-[420px]" />
+
+              {showUnmapped && unmappedItems.length > 0 && (
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                    Unmapped Records ({unmappedItems.length})
+                  </h3>
+                  <ul className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                    {unmappedItems.map((item) => (
+                      <li key={`${item.kind}-${item.id}`} className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
+                        <span className="font-medium text-slate-800 truncate">{item.title}</span>
+                        <span className="shrink-0 ml-2 text-[10px] text-slate-500 uppercase">{item.zone} · {item.severity}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
-          </div>
-        </section>
 
-        {/* Alert Feed + Restoration Timelines */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Live Alert &amp; Restoration Feed</h2>
-            <span className="text-xs text-slate-500">{alerts.length} shown</span>
-          </div>
+            <div className="lg:col-span-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-slate-900">Alert &amp; Restoration Feed</h2>
+                <span className="text-xs text-slate-500">{alerts.length} shown</span>
+              </div>
 
-          {alerts.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-              No alerts match the selected zone or severity filter.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {alerts.map((alert) => {
-                const progress = Math.min(100, Math.max(0, Number(alert.restoration_progress ?? 0)));
-                return (
-                  <article
-                    key={alert.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase ${severityBadge(alert.severity)}`}>
-                          {alert.severity === 'resolved' ? <CheckCircle2 className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
-                          {alert.severity}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize ${statusBadge(alert.status)}`}>
-                            {alert.status}
-                          </span>
-                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700">
-                            {alert.zone}
-                          </span>
+              {alerts.length === 0 ? (
+                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+                  No alerts match the selected zone or severity filter.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {alerts.map((alert) => {
+                    const progress = Math.min(100, Math.max(0, Number(alert.restoration_progress ?? 0)));
+                    return (
+                      <article
+                        key={alert.id}
+                        className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <div className="flex items-center gap-1.5">
+                            <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold uppercase ${severityBadge(alert.severity)}`}>
+                              {alert.severity === 'resolved' ? <CheckCircle2 className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
+                              {alert.severity}
+                            </span>
+                            <span className={`rounded-full px-2 py-0.5 font-medium capitalize ${statusBadge(alert.status)}`}>
+                              {alert.status}
+                            </span>
+                          </div>
+                          <span className="text-slate-500 font-medium truncate">{alert.zone}</span>
                         </div>
-                      </div>
 
-                      <div>
-                        <h3 className="text-base font-semibold text-slate-900">{alert.title}</h3>
-                        <p className="mt-1 text-sm text-slate-600 leading-relaxed">{alert.description}</p>
-                      </div>
-                    </div>
+                        <div>
+                          <h3 className="text-sm font-semibold text-slate-900">{alert.title}</h3>
+                          <p className="mt-0.5 text-xs text-slate-600 line-clamp-2">{alert.description}</p>
+                        </div>
 
-                    {/* Outage & Restoration Timeline */}
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
-                      <div className="flex items-center justify-between text-xs text-slate-500">
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5 text-sky-600" />
-                          Started: {formatTime(alert.outage_start)}
-                        </span>
-                        <span>Est. Restore: {formatTime(alert.estimated_restoration)}</span>
-                      </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                        <div
-                          className={`h-full transition-all ${
-                            alert.status === 'resolved' ? 'bg-emerald-500' : 'bg-sky-600'
-                          }`}
-                          style={{ width: `${progress}%` }}
-                        />
-                      </div>
-                      <div className="flex justify-between text-[11px] text-slate-500">
-                        <span>Restoration Progress</span>
-                        <span className="font-medium text-slate-800">{progress}%</span>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+                        <div className="space-y-1 pt-1">
+                          <div className="flex items-center justify-between text-[11px] text-slate-500">
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="h-3 w-3 text-sky-600" />
+                              {formatTime(alert.outage_start)}
+                            </span>
+                            <span>Est: {formatTime(alert.estimated_restoration)} ({progress}%)</span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                            <div
+                              className={`h-full transition-all ${
+                                alert.status === 'resolved' ? 'bg-emerald-500' : 'bg-sky-600'
+                              }`}
+                              style={{ width: `${progress}%` }}
+                            />
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          )}
-        </section>
-          </>
+          </section>
         ) : activeView === 'my-reports' ? (
           /* My Reports View */
           <section className="space-y-4">
@@ -515,7 +532,7 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
                 You have not submitted any reports yet.
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {myReports.map((rep) => (
                   <div key={rep.id} className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
                     {rep.photo_url && (
@@ -558,7 +575,7 @@ export default function AquaAlertHome({ session, onOpenAreaSelector, onSignOut }
                 No community complaints yet for this zone.
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {reports.map((rep) => {
                   const isClaimed = rep.status === 'claimed' && Boolean(rep.claimed_by);
                   return (
