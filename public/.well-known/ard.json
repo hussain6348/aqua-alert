@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "name": "Huzada Booking",
+  "description": "Professional online appointment booking storefront with transparent pricing and instant web scheduling.",
+  "url": "https://huzada-booking-template.pages.dev/",
+  "services_url": "https://huzada-booking-template.pages.dev/services",
+  "llms_txt": "https://huzada-booking-template.pages.dev/llms.txt",
+  "sitemap": "https://huzada-booking-template.pages.dev/sitemap.xml",
+  "robots": "https://huzada-booking-template.pages.dev/robots.txt",
+  "capabilities": [
+    "service-directory-browsing",
+    "category-and-search-filtering",
+    "online-appointment-scheduling"
+  ],
+  "endpoints": {
+    "services": "/api/services",
+    "business_info": "/api/business-info",
+    "theme": "/api/theme",
+    "book": "/api/book"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:huzada:booking:llms-guide",
+      "displayName": "Huzada Booking AI Guide",
+      "description": "Markdown guide covering storefront services, booking endpoints, and appointment scheduling capabilities.",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://huzada-booking-template.pages.dev/llms.txt",
+      "representativeQueries": [
+        "list available booking services and pricing",
+        "how to schedule an appointment online",
+        "storefront hours and contact details"
+      ]
+    },
+    {
+      "identifier": "urn:air:huzada:booking:service-catalog",
+      "displayName": "Huzada Booking Service Directory",
+      "description": "Structured JSON directory of services, categories, pricing, and booking endpoints.",
+      "type": "application/ai-catalog+json",
+      "url": "https://huzada-booking-template.pages.dev/api/services",
+      "representativeQueries": [
+        "get all services with prices and durations",
+        "filter services by category",
+        "retrieve storefront service catalog json"
+      ]
+    }
+  ]
+}

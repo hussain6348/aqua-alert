@@ -1,0 +1,14 @@
+# Huzada Booking
+
+> Professional online appointment booking storefront with transparent service pricing, curated offerings, and instant scheduling.
+
+## Storefront Pages
+
+- [Home & Featured Services](https://huzada-booking-template.pages.dev/): Main booking portal overview, customer rating summary, operating hours, and direct appointment scheduling.
+- [Full Services Directory](https://huzada-booking-template.pages.dev/services): Browse, search, and filter all bookable services and reserve time slots online.
+
+## Discovery & Machine-Readable Resources
+
+- [XML Sitemap](https://huzada-booking-template.pages.dev/sitemap.xml): Canonical list of public indexable booking routes.
+- [Robots Policy](https://huzada-booking-template.pages.dev/robots.txt): Crawler access rules permitting `/` and `/services` while disallowing `/admin` and `/api/`.
+- [Agent Readiness Descriptor](https://huzada-booking-template.pages.dev/.well-known/ard.json): Structured JSON capability and endpoint descriptor for autonomous agents.

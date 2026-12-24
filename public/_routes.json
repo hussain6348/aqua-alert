@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/assets/*",
+    "/src/assets/*",
+    "/.well-known/*",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/llms.txt",
+    "/manifest.json",
+    "/sw.js",
+    "/favicon.ico",
+    "/huzada-logo.png",
+    "/huzadalogo.jpeg",
+    "/*.js",
+    "/*.css",
+    "/*.json",
+    "/*.txt",
+    "/*.xml"
+  ]
+}

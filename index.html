@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/favicon-live.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/favicon-live.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script>
+      (function () {
+        if (typeof document !== 'undefined' && document.documentElement) {
+          document.documentElement.classList.add('waas-theme-hydrating');
+          setTimeout(function () {
+            try {
+              document.documentElement.classList.remove('waas-theme-hydrating');
+            } catch (e) {}
+          }, 1500);
+        }
+        if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+          try {
+            var origin = window.location && window.location.origin ? window.location.origin : 'default';
+            var raw = window.localStorage ? window.localStorage.getItem('waas_theme_snapshot:' + origin) : null;
+            if (raw) {
+              var theme = JSON.parse(raw);
+              if (theme && typeof theme === 'object' && (!theme.origin || theme.origin === origin)) {
+                var isSafeColor = function (v) {
+                  return typeof v === 'string' && v.length > 0 && v.length <= 140 && !/[;{}<>\n\r]/.test(v);
+                };
+                var rootStyle = document.documentElement.style;
+                if (isSafeColor(theme.primaryColor)) {
+                  rootStyle.setProperty('--theme-primary', theme.primaryColor);
+                  var accent = isSafeColor(theme.accentColor) ? theme.accentColor : theme.primaryColor;
+                  rootStyle.setProperty('--theme-accent', accent);
+                  rootStyle.setProperty('--theme-accent-soft', 'color-mix(in srgb, ' + accent + ' 14%, transparent)');
+                  var hover = isSafeColor(theme.primaryHoverColor)
+                    ? theme.primaryHoverColor
+                    : 'color-mix(in srgb, ' + theme.primaryColor + ' 85%, #000000)';
+                  rootStyle.setProperty('--theme-primary-hover', hover);
+                }
+                if (isSafeColor(theme.spiceColor)) {
+                  rootStyle.setProperty('--theme-spice', theme.spiceColor);
+                  rootStyle.setProperty('--theme-spice-soft', 'color-mix(in srgb, ' + theme.spiceColor + ' 14%, transparent)');
+                  var sc = theme.spiceColor.trim();
+                  var sLum = null;
+                  var rgbM = sc.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+                  if (rgbM) {
+                    sLum = (0.2126 * (+rgbM[1]) + 0.7152 * (+rgbM[2]) + 0.0722 * (+rgbM[3])) / 255;
+                  } else {
+                    var hx = sc.replace('#', '');
+                    if (/^[0-9a-f]+$/i.test(hx)) {
+                      if (hx.length === 3 || hx.length === 4) hx = hx[0]+hx[0]+hx[1]+hx[1]+hx[2]+hx[2];
+                      if (hx.length >= 6) sLum = (0.2126 * parseInt(hx.slice(0,2),16) + 0.7152 * parseInt(hx.slice(2,4),16) + 0.0722 * parseInt(hx.slice(4,6),16)) / 255;
+                    }
+                  }
+                  var lightSpice = sLum !== null && sLum > 0.5;
+                  rootStyle.setProperty('--theme-on-spice', lightSpice ? '#0f172a' : '#ffffff');
+                  rootStyle.setProperty('--spice-contrast-text', lightSpice ? '#0f172a' : '#ffffff');
+                  rootStyle.setProperty('--spice-contrast-border', lightSpice ? 'rgba(15, 23, 42, 0.24)' : 'rgba(255, 255, 255, 0.22)');
+                  rootStyle.setProperty('--spice-contrast-shadow', lightSpice ? '0 2px 8px rgba(15, 23, 42, 0.14)' : '0 2px 10px rgba(0, 0, 0, 0.22)');
+                }
+                if (isSafeColor(theme.bgColor)) rootStyle.setProperty('--theme-bg', theme.bgColor);
+                if (isSafeColor(theme.textColor)) rootStyle.setProperty('--theme-text', theme.textColor);
+                if (isSafeColor(theme.onPrimaryColor)) rootStyle.setProperty('--theme-on-primary', theme.onPrimaryColor);
+                if (typeof theme.radius === 'string' && /^\d+(?:\.\d+)?(?:px|rem|em|%)$/.test(theme.radius)) {
+                  rootStyle.setProperty('--theme-radius', theme.radius);
+                }
+                if (typeof theme.displayFont === 'string' && theme.displayFont.length > 0 && theme.displayFont.length <= 160 && !/[;{}<>\n\r]/.test(theme.displayFont)) {
+                  rootStyle.setProperty('--font-display', theme.displayFont);
+                }
+                if (typeof theme.fontFamily === 'string' && theme.fontFamily.length > 0 && theme.fontFamily.length <= 160 && !/[;{}<>\n\r]/.test(theme.fontFamily)) {
+                  rootStyle.setProperty('--font-body', theme.fontFamily);
+                }
+                if (
+                  typeof theme.googleFontsUrl === 'string' &&
+                  theme.googleFontsUrl.indexOf('https://fonts.googleapis.com/') === 0 &&
+                  theme.googleFontsUrl.length <= 512 &&
+                  !/[\s"'<>]/.test(theme.googleFontsUrl) &&
+                  document.head
+                ) {
+                  var fontLink = document.getElementById('waas-dynamic-font');
+                  if (!fontLink) {
+                    fontLink = document.createElement('link');
+                    fontLink.id = 'waas-dynamic-font';
+                    fontLink.rel = 'stylesheet';
+                    document.head.appendChild(fontLink);
+                  }
+                  if (fontLink.getAttribute('href') !== theme.googleFontsUrl) {
+                    fontLink.setAttribute('href', theme.googleFontsUrl);
+                  }
+                }
+              }
+            }
+          } catch (e) {}
+        }
+        if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+          try {
+            var bizRaw = window.localStorage ? window.localStorage.getItem('waas_business_info') : null;
+            if (bizRaw) {
+              var bizData = JSON.parse(bizRaw);
+              var heroSrc = bizData && typeof bizData === 'object'
+                ? (bizData.heroImage || (bizData.imageSlots && bizData.imageSlots.hero) || '')
+                : '';
+              if (
+                typeof heroSrc === 'string' &&
+                heroSrc.length > 0 &&
+                heroSrc.length <= 512 &&
+                (/^\s*\/api\/media\//.test(heroSrc) || /^\s*https:\/\//i.test(heroSrc)) &&
+                !/unsplash\.com/i.test(heroSrc) &&
+                !/dummy|placeholder/i.test(heroSrc)
+              ) {
+                var lcpLink = document.createElement('link');
+                lcpLink.rel = 'preload';
+                lcpLink.as = 'image';
+                lcpLink.setAttribute('fetchpriority', 'high');
+                lcpLink.href = heroSrc.trim();
+                document.head.appendChild(lcpLink);
+              }
+            }
+          } catch (e) {}
+        }
+        if (typeof window !== 'undefined' && typeof fetch === 'function' && window.location.pathname === '/') {
+          window.__WAAS_BIZ_PROMISE__ = fetch('/api/business-info?t=' + Date.now(), { cache: 'no-store' }).catch(function () { return null; });
+          window.__WAAS_THEME_PROMISE__ = fetch('/api/theme?t=' + Date.now(), { cache: 'no-store' }).catch(function () { return null; });
+        }
+      })();
+    </script>
+    <title>Huzada Booking | Professional Appointments Tailored to You</title>
+    <meta name="description" content="Experience bespoke styling, clinical aesthetics, and attentive care designed around your rhythm." />
+    <link rel="canonical" href="https://huzada-booking-template.pages.dev/" />
+    <meta property="og:title" content="Huzada Booking | Professional Appointments Tailored to You" />
+    <meta property="og:description" content="Experience bespoke styling, clinical aesthetics, and attentive care designed around your rhythm." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://huzada-booking-template.pages.dev/" />
+    <meta property="og:site_name" content="Huzada Booking" />
+    <meta property="og:image" content="https://huzada-booking-template.pages.dev/src/assets/images/hero_boutique_salon_1793814364102.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Huzada Booking | Professional Appointments Tailored to You" />
+    <meta name="twitter:description" content="Experience bespoke styling, clinical aesthetics, and attentive care designed around your rhythm." />
+    <meta name="twitter:image" content="https://huzada-booking-template.pages.dev/src/assets/images/hero_boutique_salon_1793814364102.jpg" />
+    <script id="booking-json-ld" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["LocalBusiness", "HealthAndBeautyBusiness"],
+      "name": "Huzada Booking",
+      "description": "Professional Appointments Tailored to You",
+      "url": "https://huzada-booking-template.pages.dev/",
+      "image": "https://huzada-booking-template.pages.dev/src/assets/images/hero_boutique_salon_1793814364102.jpg",
+      "telephone": "+1 (409) 256-3597",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "811 6th St N #200, Texas City, TX 77590"
+      },
+      "openingHours": "Mon–Sat, 9:00 AM – 6:00 PM",
+      "currenciesAccepted": "USD",
+      "priceRange": "$$",
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": 4.9,
+        "reviewCount": 48
+      }
+    }
+    </script>
+    <style>
+      :root {
+        --theme-primary: #0ea5e9;
+        --theme-bg: #0f172a;
+      }
+      html,
+      body {
+        margin: 0;
+        background-color: var(--theme-bg);
+      }
+      #waas-curtain {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        overflow: hidden;
+        pointer-events: all;
+      }
+      #waas-curtain .waas-top,
+      #waas-curtain .waas-bottom {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 54vh;
+        will-change: transform;
+        transition: transform 0.75s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      #waas-curtain .waas-top {
+        top: 0;
+        background-color: var(--theme-primary);
+      }
+      #waas-curtain .waas-bottom {
+        bottom: 0;
+        background-color: var(--theme-bg);
+      }
+      #waas-curtain .waas-wave-top {
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 64px;
+        display: block;
+      }
+      #waas-curtain .waas-wave-bottom {
+        position: absolute;
+        top: -1px;
+        left: 0;
+        width: 100%;
+        height: 64px;
+        display: block;
+      }
+      #waas-curtain.waas-open {
+        pointer-events: none;
+      }
+      #waas-curtain.waas-open .waas-top {
+        transform: translateY(-120%);
+      }
+      #waas-curtain.waas-open .waas-bottom {
+        transform: translateY(120%);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #waas-curtain .waas-top,
+        #waas-curtain .waas-bottom {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="waas-curtain" aria-hidden="true">
+      <div class="waas-top">
+        <svg class="waas-wave-top" viewBox="0 0 1440 120" preserveAspectRatio="none">
+          <path d="M0,64 C320,120 560,8 960,64 C1200,98 1340,42 1440,56 L1440,120 L0,120 Z" fill="var(--theme-bg)" />
+        </svg>
+      </div>
+      <div class="waas-bottom">
+        <svg class="waas-wave-bottom" viewBox="0 0 1440 120" preserveAspectRatio="none">
+          <path d="M0,64 C320,120 560,8 960,64 C1200,98 1340,42 1440,56 L1440,0 L0,0 Z" fill="var(--theme-primary)" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var el = document.getElementById('waas-curtain');
+        if (window.location.pathname.indexOf('/admin') === 0) {
+          if (el) el.remove();
+          window.__openWaasCurtain = function () {};
+          return;
+        }
+        window.__openWaasCurtain = function () {
+          var curtain = document.getElementById('waas-curtain');
+          if (!curtain || curtain.classList.contains('waas-open')) return;
+          curtain.classList.add('waas-open');
+          setTimeout(function () {
+            if (curtain && curtain.parentNode) {
+              curtain.remove();
+            }
+          }, 800);
+        };
+        setTimeout(function () {
+          if (typeof window.__openWaasCurtain === 'function') {
+            window.__openWaasCurtain();
+          }
+        }, 3500);
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

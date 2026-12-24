@@ -1,0 +1,427 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Fallback CSS Variables ───────────────────────────────────────────────────
+   These ensure the UI is never rendered unstyled before database variables load.
+   AITheme.tsx overrides these in its own <style> block at runtime.
+─────────────────────────────────────────────────────────────────────────────── */
+:root {
+  --theme-primary: #0ea5e9;
+  --theme-primary-hover: color-mix(in srgb, var(--theme-primary) 85%, #000000);
+  --theme-accent: var(--theme-primary);
+  --theme-accent-soft: color-mix(in srgb, var(--theme-primary) 14%, transparent);
+
+  /* ── 4th Distinct Theme Spice Accent ─────────────────────────────────── */
+  --theme-spice: #ea580c;
+  --theme-spice-soft: color-mix(in srgb, var(--theme-spice) 14%, transparent);
+  --theme-on-spice: #ffffff;
+  --spice-contrast-text: #ffffff;
+  --spice-contrast-border: rgba(255, 255, 255, 0.22);
+  --spice-contrast-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+
+  /* Root canvas, typography and dynamic shading base */
+  --theme-bg: #0f172a;
+  --theme-text: #ffffff;
+  --shading-base: var(--theme-text);
+
+  /* Dynamically calculated surfaces derived from active bg and text colors */
+  --theme-surface: color-mix(in srgb, var(--theme-text) 6%, var(--theme-bg));
+  --theme-surface-subtle: color-mix(in srgb, var(--theme-text) 10%, var(--theme-bg));
+  --theme-surface-translucent: color-mix(in srgb, var(--theme-bg) 88%, transparent);
+
+  /* High-contrast text hierarchy */
+  --theme-text-muted: color-mix(in srgb, var(--theme-text) 74%, transparent);
+  --theme-text-subtle: color-mix(in srgb, var(--theme-text) 54%, transparent);
+
+  /* Contrast-guaranteed on-primary text for primary buttons */
+  --theme-on-primary: #ffffff;
+  --theme-on-primary-muted: rgba(255, 255, 255, 0.75);
+  --theme-on-primary-border: rgba(255, 255, 255, 0.22);
+
+  /* Dynamic borders that blend seamlessly with theme */
+  --theme-border: color-mix(in srgb, var(--theme-text) 14%, transparent);
+  --theme-border-strong: color-mix(in srgb, var(--theme-text) 24%, transparent);
+
+  --theme-radius: 0.75rem;
+  --theme-radius-inner: 0.5rem;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html {
+  scroll-padding-top: 80px;
+  scroll-behavior: smooth;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--theme-bg, #f8fafc);
+  color: var(--theme-text, #0f172a);
+  font-family: var(--font-body);
+  max-width: 100%;
+  width: 100%;
+}
+
+/* Suppress color/background/border interpolation during initial theme hydration without locking transform/opacity */
+html.waas-theme-hydrating,
+html.waas-theme-hydrating *,
+html.waas-theme-hydrating *::before,
+html.waas-theme-hydrating *::after {
+  transition-property: transform, opacity !important;
+}
+
+.font-editorial { font-family: var(--font-display); }
+.headline-balance { text-wrap: balance; }
+
+/* ── Continuous Floating Motion Utilities (Layered) ────────────────────────── */
+@layer utilities {
+  @keyframes float-gentle {
+    0%, 100% {
+      transform: translate3d(0, 0px, 0);
+    }
+    50% {
+      transform: translate3d(0, -9px, 0);
+    }
+  }
+
+  @keyframes float-subtle {
+    0%, 100% {
+      transform: translate3d(0, 0px, 0);
+    }
+    50% {
+      transform: translate3d(0, -5.5px, 0);
+    }
+  }
+
+  @keyframes float-micro {
+    0%, 100% {
+      transform: translate3d(0, 0px, 0);
+    }
+    50% {
+      transform: translate3d(0, -3px, 0);
+    }
+  }
+
+  .animate-float-gentle {
+    animation: float-gentle 5s ease-in-out infinite;
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+
+  .animate-float-subtle {
+    animation: float-subtle 4.5s ease-in-out infinite;
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+
+  .animate-float-micro {
+    animation: float-micro 3.8s ease-in-out infinite;
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+
+  .animate-float-gentle:hover,
+  .animate-float-subtle:hover {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.animate-marquee.waas-marquee-paused,
+.waas-doc-hidden .animate-marquee,
+.waas-doc-hidden .animate-float,
+.waas-doc-hidden .animate-float-gentle,
+.waas-doc-hidden .animate-float-subtle,
+.waas-doc-hidden .animate-float-micro,
+.waas-doc-hidden .animate-text-shimmer,
+.waas-doc-hidden .hero-headline-shading {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+}
+
+.trust-card-surface {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-spice) 14%, transparent);
+}
+
+@media (min-width: 768px) {
+  .trust-card-surface {
+    box-shadow:
+      0 14px 34px -14px rgba(0, 0, 0, 0.25),
+      0 0 0 1px color-mix(in srgb, var(--theme-spice) 10%, transparent);
+  }
+}
+
+@keyframes text-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.animate-text-shimmer,
+.hero-headline-shading {
+  color: var(--shading-base, var(--theme-text, #ffffff));
+  background-color: transparent;
+  background-image: linear-gradient(
+    to right,
+    var(--shading-base, var(--theme-text, #ffffff)) 0%,
+    var(--theme-primary, #0ea5e9) 25%,
+    var(--theme-spice, #ea580c) 50%,
+    var(--theme-primary, #0ea5e9) 75%,
+    var(--shading-base, var(--theme-text, #ffffff)) 100%
+  );
+  background-image: linear-gradient(
+    to right,
+    var(--shading-base, var(--theme-text, #ffffff)) 0%,
+    color-mix(in srgb, var(--theme-primary, #0ea5e9) 85%, var(--shading-base, var(--theme-text, #ffffff))) 25%,
+    color-mix(in srgb, var(--theme-spice, #ea580c) 80%, var(--shading-base, var(--theme-text, #ffffff))) 50%,
+    color-mix(in srgb, var(--theme-primary, #0ea5e9) 85%, var(--shading-base, var(--theme-text, #ffffff))) 75%,
+    var(--shading-base, var(--theme-text, #ffffff)) 100%
+  );
+  background-size: 200% auto;
+  animation: text-shimmer 7s linear infinite;
+  display: inline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .animate-text-shimmer,
+  .hero-headline-shading {
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+  }
+}
+
+/* ── Hero Headline Optical Depth & Shading ──────────────────────────────────── */
+
+
+/* -- Adaptive Outward-Only Hero Outline (Sleek, Zero Glow) ------------------ */
+:root {
+  --hero-outward-outline: color-mix(in srgb, var(--theme-bg, #020617) 92%, #000000);
+}
+
+.light,
+[data-theme="light"] {
+  --hero-outward-outline: rgba(255, 255, 255, 0.95);
+}
+
+
+
+
+
+.hero-headline-depth .hero-headline-shading {
+  background-image: linear-gradient(
+    to right,
+    var(--shading-base, #ffffff) 0%,
+    color-mix(in srgb, var(--theme-primary, #0ea5e9) 55%, #ffffff) 25%,
+    color-mix(in srgb, var(--theme-spice, #ea580c) 50%, #ffffff) 50%,
+    color-mix(in srgb, var(--theme-primary, #0ea5e9) 55%, #ffffff) 75%,
+    var(--shading-base, #ffffff) 100%
+  );
+  padding-block: 0.04em;
+  padding-inline: 0.03em;
+}
+
+.metric-headline-depth {
+  filter: none;
+}
+
+@media (min-width: 768px) {
+  .metric-headline-depth {
+    filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--theme-text) 14%, transparent));
+  }
+}
+
+
+
+@keyframes float {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+  background-size: 400px 100%;
+  animation: shimmer 2.5s infinite linear;
+}
+
+.glass-glow {
+  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 32px color-mix(in srgb, var(--theme-primary) 8%, transparent);
+}
+
+@keyframes wavy-float {
+  0% { transform: translateY(0px) rotate(0deg) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+  50% { transform: translateY(-12px) rotate(2.5deg) scale(1.02); filter: drop-shadow(0 25px 35px rgba(0,0,0,0.25)); }
+  100% { transform: translateY(0px) rotate(0deg) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+}
+.animate-wavy-float {
+  animation: wavy-float 6s ease-in-out infinite;
+  will-change: transform, filter;
+  transform-origin: center;
+}
+
+@keyframes aurora-pulse {
+  0%, 100% { opacity: 0.15; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.1); }
+}
+.aurora-blob {
+  position: absolute;
+  filter: blur(100px);
+  border-radius: 50%;
+  animation: aurora-pulse 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@media (max-width: 767px) {
+  .aurora-blob {
+    display: none;
+    animation: none;
+  }
+}
+
+@keyframes radar-ping {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.btn-radar {
+  position: relative;
+  isolation: isolate;
+}
+.btn-radar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--theme-primary);
+  border-radius: inherit;
+  animation: radar-ping 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.reveal-blur {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+  backface-visibility: hidden;
+}
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 0) var(--mouse-y, 0),
+    color-mix(in srgb, var(--theme-primary) 15%, transparent),
+    transparent 40%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* ── Accessibility: Prefers Reduced Motion ─────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-blur {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .animate-float,
+  .animate-float-gentle,
+  .animate-float-subtle,
+  .animate-float-micro,
+  .animate-wavy-float,
+  .animate-shimmer,
+  .animate-text-shimmer,
+  .hero-headline-shading,
+  .animate-marquee,
+  .aurora-blob,
+  .btn-radar::after {
+    animation: none !important;
+    animation-play-state: paused !important;
+    transform: none !important;
+  }
+  .animate-text-shimmer,
+  .hero-headline-shading {
+    background-size: 100% auto !important;
+    background-position: 0% 50% !important;
+  }
+}
+
+/* -- Sleek Editorial Hero Depth (Clean, No Cartoon Outline) ----------------- */
+:root {
+  --hero-editorial-shadow: 0 2px 12px rgba(2, 6, 23, 0.45);
+}
+
+.light,
+[data-theme="light"] {
+  --hero-editorial-shadow: 0 2px 10px rgba(2, 6, 23, 0.12);
+}
+
+.hero-headline-depth {
+  filter: drop-shadow(var(--hero-editorial-shadow));
+}
+
+.hero-subheadline-depth {
+  text-shadow: var(--hero-editorial-shadow);
+}
