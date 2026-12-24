@@ -25,12 +25,59 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-50 text-slate-900 flex flex-col justify-between">
-      {/* Subtle SVG Water-Contour Horizon */}
+      <style>{`
+        @keyframes aqua-drift-slow {
+          0% { transform: translateX(0); }
+          50% { transform: translateX(-4%); }
+          100% { transform: translateX(0); }
+        }
+        @keyframes aqua-drift-reverse {
+          0% { transform: translateX(-3%); }
+          50% { transform: translateX(3%); }
+          100% { transform: translateX(-3%); }
+        }
+        @keyframes aqua-grid-drift {
+          0% { transform: translate3d(0, 0, 0); }
+          100% { transform: translate3d(24px, 24px, 0); }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          .aqua-wave-1 { animation: aqua-drift-slow 22s ease-in-out infinite; }
+          .aqua-wave-2 { animation: aqua-drift-reverse 28s ease-in-out infinite; }
+          .aqua-grid-motion { animation: aqua-grid-drift 20s linear infinite; }
+        }
+      `}</style>
+
+      {/* Faint Animated Telemetry Dot/Grid Drift */}
+      <svg
+        aria-hidden="true"
+        className="aqua-grid-motion pointer-events-none absolute -inset-6 h-[calc(100%+3rem)] w-[calc(100%+3rem)] text-sky-200/50"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <pattern id="aqua-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="currentColor" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#aqua-dots)" />
+      </svg>
+
+      {/* Drifting SVG Water-Contour Ribbons + Horizon */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 220"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full text-sky-100/80"
+        className="aqua-wave-2 pointer-events-none absolute -left-[4%] bottom-0 h-52 w-[108%] text-sky-200/45"
+      >
+        <path
+          fill="currentColor"
+          d="M0,160L80,144C160,128,320,96,480,106.7C640,117,800,171,960,176C1120,181,1280,139,1360,117.3L1440,96L1440,220L1360,220C1280,220,1120,220,960,220C800,220,640,220,480,220C320,220,160,220,80,220L0,220Z"
+        />
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 220"
+        preserveAspectRatio="none"
+        className="aqua-wave-1 pointer-events-none absolute -left-[4%] bottom-0 h-44 w-[108%] text-sky-100/85"
       >
         <path
           fill="currentColor"
