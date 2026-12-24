@@ -26,64 +26,59 @@ export default function LoginGate({ onAuthenticated }: LoginGateProps) {
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-50 text-slate-900 flex flex-col justify-between">
       <style>{`
-        @keyframes aqua-drift-slow {
+        @keyframes aquaGridDrift {
+          0% { background-position: 0 0; }
+          100% { background-position: 160px 80px; }
+        }
+        @keyframes aquaWaveShift {
           0% { transform: translateX(0); }
-          50% { transform: translateX(-4%); }
-          100% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
         }
-        @keyframes aqua-drift-reverse {
-          0% { transform: translateX(-3%); }
-          50% { transform: translateX(3%); }
-          100% { transform: translateX(-3%); }
-        }
-        @keyframes aqua-grid-drift {
-          0% { transform: translate3d(0, 0, 0); }
-          100% { transform: translate3d(24px, 24px, 0); }
+        .aqua-grid-bg {
+          background-image: radial-gradient(rgba(2, 132, 199, 0.22) 1.5px, transparent 1.5px);
+          background-size: 28px 28px;
         }
         @media (prefers-reduced-motion: no-preference) {
-          .aqua-wave-1 { animation: aqua-drift-slow 22s ease-in-out infinite; }
-          .aqua-wave-2 { animation: aqua-drift-reverse 28s ease-in-out infinite; }
-          .aqua-grid-motion { animation: aqua-grid-drift 20s linear infinite; }
+          .aqua-grid-bg { animation: aquaGridDrift 18s linear infinite; }
+          .aqua-wave-ribbon { animation: aquaWaveShift 24s linear infinite; }
         }
       `}</style>
 
-      {/* Faint Animated Telemetry Dot/Grid Drift */}
-      <svg
+      {/* Visible Animated Telemetry Dot-Grid Layer */}
+      <div
         aria-hidden="true"
-        className="aqua-grid-motion pointer-events-none absolute -inset-6 h-[calc(100%+3rem)] w-[calc(100%+3rem)] text-sky-200/50"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <pattern id="aqua-dots" width="24" height="24" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="currentColor" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#aqua-dots)" />
-      </svg>
+        className="aqua-grid-bg pointer-events-none absolute inset-0 z-0"
+      />
 
-      {/* Drifting SVG Water-Contour Ribbons + Horizon */}
-      <svg
+      {/* Full-Width Multi-Line SVG Wave/Contour Ribbon Layer */}
+      <div
         aria-hidden="true"
-        viewBox="0 0 1440 220"
-        preserveAspectRatio="none"
-        className="aqua-wave-2 pointer-events-none absolute -left-[4%] bottom-0 h-52 w-[108%] text-sky-200/45"
+        className="aqua-wave-ribbon pointer-events-none absolute inset-x-0 bottom-0 z-0 h-56 w-[200%]"
       >
-        <path
-          fill="currentColor"
-          d="M0,160L80,144C160,128,320,96,480,106.7C640,117,800,171,960,176C1120,181,1280,139,1360,117.3L1440,96L1440,220L1360,220C1280,220,1120,220,960,220C800,220,640,220,480,220C320,220,160,220,80,220L0,220Z"
-        />
-      </svg>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 220"
-        preserveAspectRatio="none"
-        className="aqua-wave-1 pointer-events-none absolute -left-[4%] bottom-0 h-44 w-[108%] text-sky-100/85"
-      >
-        <path
-          fill="currentColor"
-          d="M0,128L60,138.7C120,149,240,171,360,165.3C480,160,600,128,720,117.3C840,107,960,117,1080,133.3C1200,149,1320,171,1380,181.3L1440,192L1440,220L1380,220C1320,220,1200,220,1080,220C960,220,840,220,720,220C600,220,480,220,360,220C240,220,120,220,60,220L0,220Z"
-        />
-      </svg>
+        <svg
+          viewBox="0 0 2880 220"
+          preserveAspectRatio="none"
+          className="h-full w-full"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M0,120 C240,60 480,180 720,120 C960,60 1200,180 1440,120 C1680,60 1920,180 2160,120 C2400,60 2640,180 2880,120"
+            fill="none"
+            stroke="rgba(2, 132, 199, 0.16)"
+            strokeWidth="2.5"
+          />
+          <path
+            d="M0,155 C240,105 480,205 720,155 C960,105 1200,205 1440,155 C1680,105 1920,205 2160,155 C2400,105 2640,205 2880,155"
+            fill="none"
+            stroke="rgba(15, 23, 42, 0.08)"
+            strokeWidth="2"
+          />
+          <path
+            d="M0,185 C240,145 480,215 720,185 C960,145 1200,215 1440,185 C1680,145 1920,215 2160,185 C2400,145 2640,215 2880,185 L2880,220 L0,220 Z"
+            fill="rgba(2, 132, 199, 0.08)"
+          />
+        </svg>
+      </div>
 
       {/* Slim Unboxed Top Bar */}
       <header className="relative z-10 mx-auto w-full max-w-5xl px-6 py-6 flex items-center justify-between">
